@@ -16,6 +16,7 @@
     "viem": "^2.55.19"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "^5.16.13",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
