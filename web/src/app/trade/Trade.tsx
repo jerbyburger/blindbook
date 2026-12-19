@@ -257,7 +257,7 @@ export default function Trade() {
 
   if (!isDeployed) {
     return (
-      <main style={{ padding: '48px 0' }}>
+      <main>
         <div className="notice">
           Contracts are not deployed yet. Deploy with <span className="mono">npm run deploy:bscTestnet</span> in{' '}
           <span className="mono">contracts/</span>, then set the <span className="mono">NEXT_PUBLIC_*_ADDRESS</span>{' '}
@@ -272,11 +272,11 @@ export default function Trade() {
   const canClose = epoch && epoch.phase === 0 && left === 0;
 
   return (
-    <main style={{ padding: '32px 0' }}>
+    <main>
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 20 }}>
         <h2 style={{ margin: 0 }}>cBNB / cUSDT · sealed batch</h2>
         {account ? (
-          <span className="mono">{account}</span>
+          <span className="mono addr">{account}</span>
         ) : (
           <button className="btn" onClick={connect}>
             Connect wallet

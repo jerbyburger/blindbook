@@ -83,3 +83,11 @@ and push.
 - Chainlink BNB/USD feed instead of the mock oracle
 - Keeper bot that closes and settles epochs automatically
 - Front-running demo bot for the video
+
+## Site visuals (Higgsfield)
+
+- `web/public/media/plate.webp`: hero still, Higgsfield Cinema Studio Image 2.5 (16:9, 2k), a frosted-glass lattice holding sealed, blue-lit orders on warm paper stone.
+- `web/public/media/story.h264`: Seedance 2.5 fly-in (8 s, 1080p, plate as start frame), scrubbed by scroll in the hero. Re-encode a new clip with:
+  `ffmpeg -i in.mp4 -an -vf "scale=1600:-2:flags=lanczos,minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p" -c:v libx264 -profile:v high -preset slow -crf 24 -bf 0 -g 12 -x264-params aud=1 -bsf:v h264_mp4toannexb -f h264 story.h264`
+- The scrubber (`web/src/components/fx/frame-scrubber.ts`) decodes the stream with WebCodecs; browsers without it keep the still plate. Set `STORY_FRAMES` in `web/src/app/page.tsx` to `undefined` to turn the clip off.
+- Palette lives at the top of `web/src/app/globals.css` (`--paper`, `--ink`, `--cobalt`).
