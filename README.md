@@ -6,7 +6,7 @@ an oracle midpoint without ever decrypting them, and each trader can decrypt onl
 
 Built for the BNB Chain Privacy Hackathon (Zama track). Live on BSC testnet, deployed on BSC mainnet. Not audited.
 
-Live site: https://blindbook.netlify.app (the on-chain contracts keep their original `DarkPool` names).
+Live site: https://blindbook-bnb.netlify.app (the on-chain contracts keep their original `DarkPool` names).
 
 ## Why "quantum-safe"
 
