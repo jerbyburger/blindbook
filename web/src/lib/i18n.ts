@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 /** Site language. Chinese (Simplified) is the default; English is one click away in the nav. */
 export type Lang = 'zh' | 'en';
-export const LANG_KEY = 'darkpool-lang';
+export const LANG_KEY = 'blindbook-lang';
 
 const EVENT = 'langchange';
 

@@ -17,9 +17,9 @@ const mono = Fragment_Mono({ subsets: ['latin'], weight: '400', variable: '--fon
 const cjk = Noto_Sans_SC({ weight: ['400', '500', '700'], variable: '--font-cjk', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} — BNB Chain 上的抗量子暗池`,
+  title: `${APP_NAME} 盲簿 — BNB Chain 上没人看得见的订单簿`,
   description:
-    '基于 Zama 全同态加密（FHE）的 BNB Chain 密封批量暗池：订单、余额和成交始终加密。A sealed-batch dark pool on BNB Chain built on Zama FHE.',
+    'BlindBook 盲簿：基于 Zama 全同态加密（FHE）的 BNB Chain 密封批量订单簿，订单、余额和成交始终加密。BlindBook: the order book no one can see, a sealed-batch dark pool on BNB Chain built on Zama FHE.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

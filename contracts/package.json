@@ -1,5 +1,5 @@
 {
-  "name": "darkpool-contracts",
+  "name": "blindbook-contracts",
   "version": "0.0.0",
   "description": "FHE dark pool contracts (Zama FHEVM) for BNB Chain",
   "private": true,

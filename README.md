@@ -1,10 +1,12 @@
-# darkpool (working title)
+# BlindBook 盲簿
 
-**A quantum-safe dark pool on BNB Chain.** Traders submit sealed orders whose side, size and limit
+**The order book no one can see: a quantum-safe dark pool on BNB Chain.** Traders submit sealed orders whose side, size and limit
 price are encrypted with [Zama FHEVM](https://docs.zama.ai). The contract matches them in batches at
 an oracle midpoint without ever decrypting them, and each trader can decrypt only their own fill.
 
-Built for the BNB Chain Privacy Hackathon (Zama track). Testnet only, not audited.
+Built for the BNB Chain Privacy Hackathon (Zama track). Live on BSC testnet, deployed on BSC mainnet. Not audited.
+
+Live site: https://blindbook.netlify.app (the on-chain contracts keep their original `DarkPool` names).
 
 ## Why "quantum-safe"
 

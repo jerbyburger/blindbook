@@ -40,7 +40,7 @@ export default function QDay() {
           </div>
         </div>
         <div className="qcard" style={{ borderColor: 'rgba(43,75,255,.5)' }}>
-          <div className="mono" style={{ color: '#b9c4ff' }}>{t('本暗池', 'This dark pool')}</div>
+          <div className="mono" style={{ color: '#b9c4ff' }}>{t('盲簿', 'BlindBook')}</div>
           <div className="data">
             <div className="row"><span>{t(`${FROM} 年记录的订单`, `Orders recorded in ${FROM}`)}</span><span>{t('依然密封*', 'still sealed*')}</span></div>
             <div className="row"><span>{t('余额与成交', 'Balances & fills')}</span><span>{t('依然密封*', 'still sealed*')}</span></div>

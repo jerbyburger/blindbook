@@ -278,7 +278,7 @@ export default function Home() {
                   <th></th>
                   <th><L zh="公开 DEX" en="Public DEX" /></th>
                   <th><L zh="提交-揭示拍卖" en="Commit–reveal auction" /></th>
-                  <th><L zh="本暗池" en="This dark pool" /></th>
+                  <th><L zh="盲簿" en="BlindBook" /></th>
                 </tr>
               </thead>
               <tbody>
