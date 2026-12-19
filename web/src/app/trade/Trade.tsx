@@ -17,6 +17,8 @@ import { PHASES, oracleAbi, poolAbi, tokenAbi } from '@/lib/abi';
 import { BASE_DECIMALS, QUOTE_DECIMALS, SETTLE_CHUNK, bscTestnet, contracts, isDeployed } from '@/lib/config';
 import { decryptMine, encrypt } from '@/lib/fhe';
 
+import SelfTest from './SelfTest';
+
 type Eip1193 = { request: (args: { method: string; params?: unknown[] }) => Promise<unknown> };
 declare global {
   interface Window {
@@ -261,6 +263,7 @@ export default function Trade() {
           <span className="mono">contracts/</span>, then set the <span className="mono">NEXT_PUBLIC_*_ADDRESS</span>{' '}
           variables (see README).
         </div>
+        <SelfTest />
       </main>
     );
   }
@@ -367,6 +370,7 @@ export default function Trade() {
         <h3>Activity</h3>
         <div className="log">{log.join('\n') || 'Nothing yet.'}</div>
       </div>
+      <SelfTest />
     </main>
   );
 }

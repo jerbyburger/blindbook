@@ -21,12 +21,24 @@ let clientPromise: Promise<FhevmClientLike> | undefined;
 export function getFhevm(publicClient: PublicClient): Promise<FhevmClientLike> {
   clientPromise ??= (async () => {
     const sdk = await import('@fhevm/sdk/viem');
-    const { bscTestnet } = await import('@fhevm/sdk/chains');
+    const { bscTestnet, sepolia: fhevmSepolia } = await import('@fhevm/sdk/chains');
+    const { createPublicClient, http } = await import('viem');
+    const { sepolia } = await import('viem/chains');
     if (!sdk.hasFhevmRuntimeConfig()) {
       // Embedded WASM + single thread: works on static hosting without COOP/COEP headers.
       sdk.setFhevmRuntimeConfig({ wasmAssetLoadMode: 'embedded-base64', singleThread: true });
     }
-    const client = sdk.createFhevmClient({ publicClient, chain: bscTestnet }) as unknown as FhevmClientLike;
+    // BSC testnet shares Zama's testnet gateway; the FHE key is verified against the
+    // KMSGeneration contract on Ethereum Sepolia, so the SDK needs a Sepolia reader too.
+    const sepoliaClient = createPublicClient({
+      chain: sepolia,
+      transport: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com'),
+    });
+    const client = sdk.createFhevmClient({
+      publicClient,
+      chain: bscTestnet,
+      options: { keyVerification: { chain: fhevmSepolia, client: sepoliaClient } },
+    } as never) as unknown as FhevmClientLike;
     await client.ready;
     return client;
   })();
