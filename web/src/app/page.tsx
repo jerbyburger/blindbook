@@ -85,10 +85,10 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <span className="eyebrow rv">The problem</span>
+              <span className="eyebrow rv" suppressHydrationWarning>The problem</span>
               <Words className="h-lg" text="Public chains leak your trade twice." />
             </div>
-            <p className="lead rv" style={d(120)}>
+            <p className="lead rv" suppressHydrationWarning style={d(120)}>
               Once today, to the bots watching the mempool. And once again later, when today&apos;s recorded
               encrypted data meets tomorrow&apos;s quantum computers. We built a venue that answers both.
             </p>
@@ -99,7 +99,7 @@ export default function Home() {
               ['Today · strategy leakage', 'Every fill is public forever. Anyone can map your wallet, size your positions and trade against your next move.'],
               ['Tomorrow · harvest now, decrypt later', 'Privacy built on elliptic curves can be recorded now and broken once a large quantum computer exists.'],
             ].map(([h, p], i) => (
-              <div key={h} className="card rv" style={d(i * 100)}>
+              <div key={h} className="card rv" suppressHydrationWarning style={d(i * 100)}>
                 <div className="mono accent" style={{ marginBottom: 40 }}>0{i + 1}</div>
                 <h3 className="h-md" style={{ fontSize: 24 }}>{h}</h3>
                 <p className="muted" style={{ marginBottom: 0 }}>{p}</p>
@@ -114,10 +114,10 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <span className="eyebrow rv">Interactive</span>
+              <span className="eyebrow rv" suppressHydrationWarning>Interactive</span>
               <Words className="h-lg" text="Watch the same buy in two venues." />
             </div>
-            <p className="lead rv" style={d(120)}>
+            <p className="lead rv" suppressHydrationWarning style={d(120)}>
               Flip between a public mempool and a sealed batch. Same trader, same 5 BNB buy. One gets sandwiched; one
               settles at the midpoint.
             </p>
@@ -131,10 +131,10 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <span className="eyebrow rv">How it works</span>
+              <span className="eyebrow rv" suppressHydrationWarning>How it works</span>
               <Words className="h-lg" text="Four steps. Zero plaintext." />
             </div>
-            <p className="lead rv" style={d(120)}>
+            <p className="lead rv" suppressHydrationWarning style={d(120)}>
               A sealed batch auction on BNB Chain. Every value that could hurt you is encrypted with fully homomorphic
               encryption, so the contract computes on it without ever seeing it.
             </p>
@@ -162,10 +162,10 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <span className="eyebrow rv">Try it</span>
+              <span className="eyebrow rv" suppressHydrationWarning>Try it</span>
               <Words className="h-lg" text="Seal an order." />
             </div>
-            <p className="lead rv" style={d(120)}>
+            <p className="lead rv" suppressHydrationWarning style={d(120)}>
               Move the sliders. On the left is what you mean; on the right is everything the rest of the world gets.
             </p>
           </div>
@@ -178,10 +178,10 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <span className="eyebrow rv" style={{ color: 'rgba(244,242,236,.6)' }}>Quantum safety</span>
+              <span className="eyebrow rv" suppressHydrationWarning style={{ color: 'rgba(244,242,236,.6)' }}>Quantum safety</span>
               <Words className="h-lg" text="Built for the day the curves break." />
             </div>
-            <p className="lead rv" style={d(120)}>
+            <p className="lead rv" suppressHydrationWarning style={d(120)}>
               Zama&apos;s FHE rests on lattice problems, not elliptic curves. And for the part that still uses
               ECDSA, withdrawals, you can switch on a hash-based one-time signature.
             </p>
@@ -195,27 +195,27 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <span className="eyebrow rv">Measured, not promised</span>
+              <span className="eyebrow rv" suppressHydrationWarning>Measured, not promised</span>
               <Words className="h-lg" text="Numbers from our own test runs." />
             </div>
-            <p className="lead rv" style={d(120)}>
+            <p className="lead rv" suppressHydrationWarning style={d(120)}>
               From the contract test suite on the FHEVM mock and the live BSC-testnet relayer. Testnet, unaudited.
             </p>
           </div>
           <div className="stats">
-            <div className="rv">
+            <div className="rv" suppressHydrationWarning>
               <div className="big"><Odo value="10" /><small>/10</small></div>
               <p className="muted">contract tests passing: matching, limits, funding, epochs, PQ withdraw</p>
             </div>
-            <div className="rv" style={d(100)}>
+            <div className="rv" suppressHydrationWarning style={d(100)}>
               <div className="big"><Odo value="37" /><small>%</small></div>
               <p className="muted">of the per-transaction FHE budget used by a 4-order settle chunk</p>
             </div>
-            <div className="rv" style={d(200)}>
+            <div className="rv" suppressHydrationWarning style={d(200)}>
               <div className="big"><Odo value="32" /></div>
               <p className="muted">sealed orders per batch, settled in chunks</p>
             </div>
-            <div className="rv" style={d(300)}>
+            <div className="rv" suppressHydrationWarning style={d(300)}>
               <div className="big"><Odo value="262" /><small>B</small></div>
               <p className="muted">input proof for an encrypted order, made in your browser</p>
             </div>
@@ -251,12 +251,12 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <span className="eyebrow rv">Compared</span>
+              <span className="eyebrow rv" suppressHydrationWarning>Compared</span>
               <Words className="h-lg" text="Where this sits." />
             </div>
-            <p className="lead rv" style={d(120)}>A plain look at what each kind of venue shows the world.</p>
+            <p className="lead rv" suppressHydrationWarning style={d(120)}>A plain look at what each kind of venue shows the world.</p>
           </div>
-          <div className="card rv" style={{ padding: 8, overflowX: 'auto' }}>
+          <div className="card rv" suppressHydrationWarning style={{ padding: 8, overflowX: 'auto' }}>
             <table className="cmp">
               <thead>
                 <tr><th></th><th>Public DEX</th><th>Commit–reveal auction</th><th>This dark pool</th></tr>
@@ -277,10 +277,10 @@ export default function Home() {
       <section className="section" id="faq">
         <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.6fr)', gap: 48 }}>
           <div>
-            <span className="eyebrow rv">FAQ &amp; honest limits</span>
+            <span className="eyebrow rv" suppressHydrationWarning>FAQ &amp; honest limits</span>
             <Words className="h-lg" text="What it does not do." />
           </div>
-          <div className="faq rv">
+          <div className="faq rv" suppressHydrationWarning>
             {[
               ['Is it really quantum-proof?', 'Nothing is proven quantum-proof. TFHE is built on lattice problems believed to resist quantum attacks. Your wallet still signs transactions with ECDSA; PQ mode adds a hash-based Lamport signature to every withdrawal from the pool, and the key rotates after each use.'],
               ['What still leaks?', 'Which addresses placed an order in an epoch, how many orders there were, and when deposits and withdrawals happen. Side, size, limit, balances and fills stay encrypted.'],
@@ -302,9 +302,9 @@ export default function Home() {
       <section className="cta">
         <div className="cta-bg" aria-hidden />
         <div className="wrap" style={{ position: 'relative' }}>
-          <span className="eyebrow rv">BSC testnet · live encryption</span>
+          <span className="eyebrow rv" suppressHydrationWarning>BSC testnet · live encryption</span>
           <Words as="h2" className="h-xl" text="Place an order nobody can read." />
-          <div className="row rv" style={{ justifyContent: 'center', marginTop: 36, gap: 12, ...d(200) }}>
+          <div className="row rv" suppressHydrationWarning style={{ justifyContent: 'center', marginTop: 36, gap: 12, ...d(200) }}>
             <Link href="/trade" className="btn">
               <span className="dot" />
               <Roll text="Launch testnet app" />

@@ -6,7 +6,7 @@ import { Roll } from './Text';
 
 export default function Nav() {
   return (
-    <header className="nav">
+    <header className="nav" suppressHydrationWarning>
       <div className="wrap nav-bar">
         <Link href="/" className="brand">
           <span className="brand-mark" aria-hidden />

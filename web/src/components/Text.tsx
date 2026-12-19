@@ -19,7 +19,7 @@ export function Roll({ text }: { text: string }) {
 export function Words({ text, as: Tag = 'h2', className = '' }: { text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string }) {
   const words = text.split(' ');
   return (
-    <Tag className={`words ${className}`} aria-label={text}>
+    <Tag className={`words ${className}`} aria-label={text} suppressHydrationWarning>
       {words.map((w, i) => (
         <span key={i} aria-hidden>
           <span className="w">
@@ -35,7 +35,7 @@ export function Words({ text, as: Tag = 'h2', className = '' }: { text: string; 
 /** A number whose digits roll up like an odometer when it scrolls into view. */
 export function Odo({ value }: { value: string }) {
   return (
-    <span className="odo" aria-label={value}>
+    <span className="odo" aria-label={value} suppressHydrationWarning>
       {[...value].map((c, i) =>
         /\d/.test(c) ? (
           <span key={i} className="col" aria-hidden style={{ '--i': i, '--n': Number(c) } as CSSProperties}>
