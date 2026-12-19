@@ -27,8 +27,19 @@ export default function SelfTest() {
         `${t('成功，用时', 'OK in')} ${Math.round(performance.now() - t0)} ms\n${t('句柄', 'handles')}:\n${handles.join('\n')}\n${t('证明字节数', 'proof bytes')}: ${(inputProof.length - 2) / 2}`,
       );
     } catch (err) {
-      setOut(`${t('失败，用时', 'FAILED after')} ${Math.round(performance.now() - t0)} ms: ${(err as Error).message}`);
-      console.error(err);
+      const msg = (err as Error).message;
+      // 503 from our own /api/relayer route means the server has no Zama API key yet (mainnet needs one).
+      if (/status: 503/.test(msg) && msg.includes('/api/relayer/')) {
+        setOut(
+          t(
+            '尚未配置 Zama API 密钥。主网需要密钥：在 web/.env.local 中设置 ZAMA_API_KEY，然后重启网站。',
+            'No Zama API key configured yet. Mainnet needs one: set ZAMA_API_KEY in web/.env.local and restart the site.',
+          ),
+        );
+        return;
+      }
+      setOut(`${t('失败，用时', 'FAILED after')} ${Math.round(performance.now() - t0)} ms: ${msg}`);
+      console.warn(err);
     }
   }
 
