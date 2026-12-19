@@ -26,6 +26,7 @@ const bscTestnet = defineChain({
 export const chain = isMainnet ? bscMainnet : bscTestnet;
 export const chainIdHex = `0x${chain.id.toString(16)}`;
 export const NETWORK_LABEL = isMainnet ? 'BSC mainnet' : 'BSC testnet';
+export const NETWORK_LABEL_ZH = isMainnet ? 'BSC 主网' : 'BSC 测试网';
 
 const addr = (v: string | undefined) => (v && /^0x[0-9a-fA-F]{40}$/.test(v) ? (v as Address) : undefined);
 

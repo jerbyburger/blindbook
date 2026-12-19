@@ -2,10 +2,22 @@ import type { CSSProperties } from 'react';
 
 const v = (i: number) => ({ '--i': i }) as CSSProperties;
 
-/** Letters that roll up on hover (each letter is drawn twice; the copy slides in from below). */
-export function Roll({ text }: { text: string }) {
+/**
+ * Bilingual text. Both languages are rendered on the server and CSS shows the one picked on <html data-lang>, so the
+ * first paint is already in the right language and switching needs no re-render.
+ */
+export function L({ zh, en }: { zh: React.ReactNode; en: React.ReactNode }) {
   return (
-    <span className="roll" aria-label={text}>
+    <>
+      <span className="l-zh">{zh}</span>
+      <span className="l-en">{en}</span>
+    </>
+  );
+}
+
+function RollOne({ text, cls }: { text: string; cls: string }) {
+  return (
+    <span className={`roll ${cls}`} aria-label={text}>
       {[...text].map((c, i) => (
         <span key={i} aria-hidden data-c={c} style={v(i)}>
           {c}
@@ -15,20 +27,43 @@ export function Roll({ text }: { text: string }) {
   );
 }
 
-/** A headline whose words slide up one after another when it scrolls into view. */
-export function Words({ text, as: Tag = 'h2', className = '' }: { text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string }) {
-  const words = text.split(' ');
+/** Letters that roll up on hover (each letter is drawn twice; the copy slides in from below). */
+export function Roll({ zh, en }: { zh: string; en: string }) {
   return (
-    <Tag className={`words ${className}`} aria-label={text} suppressHydrationWarning>
-      {words.map((w, i) => (
+    <>
+      <RollOne text={zh} cls="l-zh" />
+      <RollOne text={en} cls="l-en" />
+    </>
+  );
+}
+
+type Tag = 'h1' | 'h2' | 'h3' | 'p';
+
+function WordsOne({ chunks, joiner, as: T, className, lang }: { chunks: string[]; joiner: string; as: Tag; className: string; lang: string }) {
+  return (
+    <T className={`words ${className} l-${lang}`} aria-label={chunks.join(joiner)} suppressHydrationWarning>
+      {chunks.map((w, i) => (
         <span key={i} aria-hidden>
           <span className="w">
             <span style={v(i)}>{w}</span>
           </span>
-          {i < words.length - 1 ? ' ' : ''}
+          {i < chunks.length - 1 ? joiner : ''}
         </span>
       ))}
-    </Tag>
+    </T>
+  );
+}
+
+/**
+ * A headline whose words slide up one after another when it scrolls into view. Chinese has no spaces, so the Chinese
+ * text marks its chunks with "|".
+ */
+export function Words({ zh, en, as = 'h2', className = '' }: { zh: string; en: string; as?: Tag; className?: string }) {
+  return (
+    <>
+      <WordsOne chunks={zh.split('|')} joiner="" as={as} className={className} lang="zh" />
+      <WordsOne chunks={en.split(' ')} joiner=" " as={as} className={className} lang="en" />
+    </>
   );
 }
 

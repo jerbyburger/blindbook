@@ -98,8 +98,12 @@ and push.
 
 ## Site visuals (Higgsfield)
 
-- `web/public/media/plate.webp`: hero still, Higgsfield Cinema Studio Image 2.5 (16:9, 2k), a frosted-glass lattice holding sealed, blue-lit orders on warm paper stone.
+- `web/public/media/plate.webp`: hero still, Higgsfield Cinema Studio Image 2.5 (16:9, 2k), a smoked-glass lattice with cobalt-lit edges holding sealed orders, in a dark navy hall.
 - `web/public/media/story.h264`: Seedance 2.5 fly-in (8 s, 1080p, plate as start frame), scrubbed by scroll in the hero. Re-encode a new clip with:
   `ffmpeg -i in.mp4 -an -vf "scale=1600:-2:flags=lanczos,minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p" -c:v libx264 -profile:v high -preset slow -crf 24 -bf 0 -g 12 -x264-params aud=1 -bsf:v h264_mp4toannexb -f h264 story.h264`
 - The scrubber (`web/src/components/fx/frame-scrubber.ts`) decodes the stream with WebCodecs; browsers without it keep the still plate. Set `STORY_FRAMES` in `web/src/app/page.tsx` to `undefined` to turn the clip off.
-- Palette lives at the top of `web/src/app/globals.css` (`--paper`, `--ink`, `--cobalt`).
+- Palette lives at the top of `web/src/app/globals.css` (`--paper` is the dark background, `--ink` the text, `--cobalt` the accent).
+
+## Languages
+
+The site opens in Simplified Chinese; the 中文 / EN switch in the top-right corner changes to English and is remembered. Both languages are rendered on the server and CSS shows the chosen one (`html[data-lang]`), so there is no flash on load. Copy lives next to the markup as `<L zh="…" en="…" />`, `useT()('中文', 'English')` in client components, and `<Words zh="分块|标题" en="Headline" />` (Chinese chunks split with `|`).

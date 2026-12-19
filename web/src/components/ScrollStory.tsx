@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 
 import { loadFrameScrubber, type FrameScrubber } from '@/components/fx/frame-scrubber';
 
-import { Roll } from './Text';
+import { L, Roll } from './Text';
 
 /** [fade in from, fully in at, fade out from, gone at], in scroll progress 0..1. */
 type Beat = [number, number, number, number];
@@ -138,7 +138,10 @@ export default function ScrollStory({ frames }: { frames?: string }) {
     };
   }, [frames]);
 
-  const signal = 'On a public chain, every order is a signal. Bots read it before it lands and trade against you.';
+  const signal = {
+    zh: '在公链上，|每一笔订单|都是|一个信号。|机器人|抢先读到它，|再反手|与你交易。'.split('|'),
+    en: 'On a public chain, every order is a signal. Bots read it before it lands and trade against you.'.split(' '),
+  };
 
   return (
     <section className="story" ref={root} aria-label="Introduction">
@@ -152,69 +155,86 @@ export default function ScrollStory({ frames }: { frames?: string }) {
 
         <div className="story-layer top" data-beat={beat(B.hero)}>
           <div className="wrap">
-            <span className="eyebrow">Sealed-batch dark pool · BNB Chain · Zama FHE</span>
+            <span className="eyebrow">
+              <L zh="密封批量暗池 · BNB Chain · Zama 全同态加密" en="Sealed-batch dark pool · BNB Chain · Zama FHE" />
+            </span>
             <h1 className="h-xl" style={{ marginTop: 22, maxWidth: 1050 }}>
-              Trade in the dark.
-              <br />
-              <span className="accent">Even from tomorrow&apos;s computers.</span>
+              <L
+                zh={<>在暗处交易。<br /><span className="accent">连未来的量子计算机也看不见。</span></>}
+                en={<>Trade in the dark.<br /><span className="accent">Even from tomorrow&apos;s computers.</span></>}
+              />
             </h1>
             <p className="lead" style={{ marginTop: 22 }}>
-              Your side, size and limit price are encrypted in your browser and stay encrypted on-chain, while the
-              contract matches them. Nobody can front-run an order they cannot read.
+              <L
+                zh="你的买卖方向、数量和限价在浏览器里加密，上链后依然保持加密，合约直接在密文上完成撮合。看不见的订单，就没人能抢跑。"
+                en="Your side, size and limit price are encrypted in your browser and stay encrypted on-chain, while the contract matches them. Nobody can front-run an order they cannot read."
+              />
             </p>
             <div className="row" style={{ marginTop: 28, gap: 12 }}>
               <Link href="/trade" className="btn">
                 <span className="dot" />
-                <Roll text="Launch app" />
+                <Roll zh="启动应用" en="Launch app" />
               </Link>
               <Link href="#demo" className="btn light">
-                <Roll text="See the difference" />
+                <Roll zh="看看区别" en="See the difference" />
               </Link>
             </div>
           </div>
         </div>
         <div className="story-layer bottom" data-beat={beat(B.hero)}>
           <div className="wrap row" style={{ justifyContent: 'flex-end' }}>
-            <span className="mono muted">Scroll ↓</span>
+            <span className="mono muted"><L zh="向下滚动 ↓" en="Scroll ↓" /></span>
           </div>
         </div>
 
         <div className="story-layer top" data-beat={beat(B.signal)}>
           <div className="wrap">
-            <span className="eyebrow">01 · The problem</span>
-            <p className="h-lg" style={{ marginTop: 22, maxWidth: 980 }} data-words={`${B.signal[0]} ${B.signal[2] - 0.02}`}>
-              {signal.split(' ').map((w, i) => (
-                <span key={i}>
-                  <span className="story-word">{w}</span>{' '}
-                </span>
-              ))}
-            </p>
+            <span className="eyebrow"><L zh="01 · 问题" en="01 · The problem" /></span>
+            {(['zh', 'en'] as const).map((lang) => (
+              <p key={lang} className={`h-lg l-${lang}`} style={{ marginTop: 22, maxWidth: 980 }} data-words={`${B.signal[0]} ${B.signal[2] - 0.02}`}>
+                {signal[lang].map((w, i) => (
+                  <span key={i}>
+                    <span className="story-word">{w}</span>
+                    {lang === 'en' ? ' ' : ''}
+                  </span>
+                ))}
+              </p>
+            ))}
           </div>
         </div>
 
         <div className="story-layer top" data-beat={beat(B.sealed)}>
           <div className="wrap">
-            <span className="eyebrow">02 · The fix</span>
+            <span className="eyebrow"><L zh="02 · 解决方案" en="02 · The fix" /></span>
             <p className="h-lg" style={{ marginTop: 22, maxWidth: 980 }}>
-              Here, every order arrives <span className="accent">sealed</span>.
+              <L
+                zh={<>在这里，每一笔订单都是<span className="accent">密封</span>的。</>}
+                en={<>Here, every order arrives <span className="accent">sealed</span>.</>}
+              />
             </p>
             <div className="row" style={{ marginTop: 26, gap: 10 }}>
-              <span className="chip">side <b>ebool · sealed</b></span>
-              <span className="chip">size <b>euint64 · sealed</b></span>
-              <span className="chip">limit <b>euint64 · sealed</b></span>
-              <span className="chip">balance <b>euint64 · sealed</b></span>
+              <span className="chip"><L zh="方向" en="side" /> <b><L zh="ebool · 已加密" en="ebool · sealed" /></b></span>
+              <span className="chip"><L zh="数量" en="size" /> <b><L zh="euint64 · 已加密" en="euint64 · sealed" /></b></span>
+              <span className="chip"><L zh="限价" en="limit" /> <b><L zh="euint64 · 已加密" en="euint64 · sealed" /></b></span>
+              <span className="chip"><L zh="余额" en="balance" /> <b><L zh="euint64 · 已加密" en="euint64 · sealed" /></b></span>
             </div>
           </div>
         </div>
 
         <div className="story-layer top" data-beat={beat(B.batch)}>
           <div className="wrap">
-            <span className="eyebrow">03 · The result</span>
+            <span className="eyebrow"><L zh="03 · 结果" en="03 · The result" /></span>
             <p className="h-lg" style={{ marginTop: 22, maxWidth: 980 }}>
-              One batch. One fair price. <span className="accent">Nothing to front-run.</span>
+              <L
+                zh={<>一个批次，一个公平价格。<span className="accent">无单可抢。</span></>}
+                en={<>One batch. One fair price. <span className="accent">Nothing to front-run.</span></>}
+              />
             </p>
             <p className="lead" style={{ marginTop: 18 }}>
-              Orders cross at the oracle midpoint, computed on ciphertext. Only you can decrypt your own fill.
+              <L
+                zh="所有订单在密文上计算，按预言机中间价统一成交。只有你自己能解密你的成交结果。"
+                en="Orders cross at the oracle midpoint, computed on ciphertext. Only you can decrypt your own fill."
+              />
             </p>
           </div>
         </div>

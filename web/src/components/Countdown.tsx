@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { L } from './Text';
+
 /** Submission deadline of the BNB Chain Privacy Hackathon (read as UTC). */
 export const DEADLINE = Date.UTC(2027, 0, 15, 23, 59, 0);
 
@@ -19,20 +21,20 @@ export default function Countdown({ to = DEADLINE }: { to?: number }) {
     };
   }, []);
   const left = now === null ? null : Math.max(0, to - now);
-  const parts: [string, number | null][] = [
-    ['DAYS', left === null ? null : Math.floor(left / 86400000)],
-    ['HRS', left === null ? null : Math.floor(left / 3600000) % 24],
-    ['MIN', left === null ? null : Math.floor(left / 60000) % 60],
-    ['SEC', left === null ? null : Math.floor(left / 1000) % 60],
+  const parts: [string, string, number | null][] = [
+    ['天', 'DAYS', left === null ? null : Math.floor(left / 86400000)],
+    ['时', 'HRS', left === null ? null : Math.floor(left / 3600000) % 24],
+    ['分', 'MIN', left === null ? null : Math.floor(left / 60000) % 60],
+    ['秒', 'SEC', left === null ? null : Math.floor(left / 1000) % 60],
   ];
   return (
-    <div className="countdown" role="timer" aria-label="Time until hackathon submissions close">
-      {parts.map(([lbl, n], i) => (
-        <div key={lbl} style={{ display: 'contents' }}>
+    <div className="countdown" role="timer">
+      {parts.map(([zh, en, n], i) => (
+        <div key={en} style={{ display: 'contents' }}>
           {i > 0 && <span className="sep">:</span>}
           <div className="unit">
             <span className="num">{n === null ? '--' : pad(n)}</span>
-            <span className="lbl">{lbl}</span>
+            <span className="lbl"><L zh={zh} en={en} /></span>
           </div>
         </div>
       ))}

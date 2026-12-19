@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { APP_NAME } from '@/lib/brand';
 
+import LangToggle from './LangToggle';
 import { Roll } from './Text';
 
 export default function Nav() {
@@ -13,15 +14,18 @@ export default function Nav() {
           {APP_NAME}
         </Link>
         <nav className="nav-links" aria-label="Sections">
-          <Link href="/#problem"><Roll text="Problem" /></Link>
-          <Link href="/#how"><Roll text="How it works" /></Link>
-          <Link href="/#quantum"><Roll text="Quantum" /></Link>
-          <Link href="/#faq"><Roll text="FAQ" /></Link>
+          <Link href="/#problem"><Roll zh="问题" en="Problem" /></Link>
+          <Link href="/#how"><Roll zh="工作原理" en="How it works" /></Link>
+          <Link href="/#quantum"><Roll zh="抗量子" en="Quantum" /></Link>
+          <Link href="/#compare"><Roll zh="对比" en="Compare" /></Link>
         </nav>
-        <Link href="/trade" className="btn">
-          <span className="dot" />
-          <Roll text="Launch app" />
-        </Link>
+        <div className="nav-right">
+          <Link href="/trade" className="btn">
+            <span className="dot" />
+            <Roll zh="启动应用" en="Launch app" />
+          </Link>
+          <LangToggle />
+        </div>
       </div>
     </header>
   );

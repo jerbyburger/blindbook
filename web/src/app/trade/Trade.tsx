@@ -14,6 +14,7 @@ import {
 } from 'viem';
 
 import { PHASES, oracleAbi, poolAbi, tokenAbi } from '@/lib/abi';
+import { useT } from '@/lib/i18n';
 import { BASE_DECIMALS, QUOTE_DECIMALS, SETTLE_CHUNK, chain, chainIdHex, contracts, isDeployed } from '@/lib/config';
 import { decryptMine, encrypt } from '@/lib/fhe';
 
@@ -32,7 +33,10 @@ type EpochView = { id: bigint; endTime: number; price: bigint; phase: number; or
 const usdPerBnbToUnits = (usd: string) => parseUnits(usd || '0', QUOTE_DECIMALS - BASE_DECIMALS);
 const unitsToUsdPerBnb = (u: bigint) => formatUnits(u, QUOTE_DECIMALS - BASE_DECIMALS);
 
+const PHASES_ZH = ['开放中', '撮合中（第 1 轮）', '成交中（第 2 轮）', '已结算'];
+
 export default function Trade() {
+  const t = useT();
   const publicClient = useMemo(() => createPublicClient({ chain: chain, transport: http() }), []);
   const [wallet, setWallet] = useState<WalletClient>();
   const [account, setAccount] = useState<Address>();
@@ -99,7 +103,7 @@ export default function Trade() {
     }
     setWallet(createWalletClient({ account: addr, chain: chain, transport: custom(window.ethereum) }));
     setAccount(addr);
-    say(`connected ${addr}`);
+    say(t(`已连接 ${addr}`, `connected ${addr}`));
   }
 
   async function run(label: string, fn: () => Promise<Hex | void>) {
@@ -108,13 +112,13 @@ export default function Trade() {
     try {
       const hash = await fn();
       if (hash) {
-        say(`${label}: sent ${hash.slice(0, 10)}…`);
+        say(t(`${label}：已发送 ${hash.slice(0, 10)}…`, `${label}: sent ${hash.slice(0, 10)}…`));
         await publicClient.waitForTransactionReceipt({ hash });
       }
-      say(`${label}: done`);
+      say(t(`${label}：完成`, `${label}: done`));
       await refresh();
     } catch (err) {
-      say(`${label} failed: ${(err as Error).message.split('\n')[0]}`);
+      say(t(`${label} 失败：${(err as Error).message.split('\n')[0]}`, `${label} failed: ${(err as Error).message.split('\n')[0]}`));
     } finally {
       setBusy(false);
     }
@@ -126,7 +130,7 @@ export default function Trade() {
   };
 
   const faucet = (which: 'base' | 'quote') =>
-    run(`faucet ${which === 'base' ? 'cBNB' : 'cUSDT'}`, async () => {
+    run(`${t('领取', 'faucet')} ${which === 'base' ? 'cBNB' : 'cUSDT'}`, async () => {
       const { wallet, account } = w();
       return wallet.writeContract({
         address: contracts[which]!,
@@ -138,7 +142,7 @@ export default function Trade() {
     });
 
   const enable = () =>
-    run('allow pool to pull deposits', async () => {
+    run(t('授权资金池划转存款', 'allow pool to pull deposits'), async () => {
       const { wallet, account } = w();
       for (const which of ['base', 'quote'] as const) {
         const ok = await publicClient.readContract({
@@ -161,7 +165,7 @@ export default function Trade() {
     });
 
   const moveFunds = (kind: 'deposit' | 'withdraw') =>
-    run(`${kind} ${depAmt} ${depAsset === 'base' ? 'BNB' : 'USDT'} (amount encrypted)`, async () => {
+    run(`${kind === 'deposit' ? t('存入', 'deposit') : t('提取', 'withdraw')} ${depAmt} ${depAsset === 'base' ? 'BNB' : 'USDT'} ${t('（金额已加密）', '(amount encrypted)')}`, async () => {
       const { wallet, account } = w();
       const isBase = depAsset === 'base';
       const amount = parseUnits(depAmt, isBase ? BASE_DECIMALS : QUOTE_DECIMALS);
@@ -179,14 +183,14 @@ export default function Trade() {
     });
 
   const place = () =>
-    run('place sealed order', async () => {
+    run(t('提交密封订单', 'place sealed order'), async () => {
       const { wallet, account } = w();
       const { handles, inputProof } = await encrypt(publicClient, contracts.pool!, account, [
         { type: 'ebool', value: side === 'buy' },
         { type: 'euint64', value: parseUnits(size, BASE_DECIMALS) },
         { type: 'euint64', value: usdPerBnbToUnits(limit) },
       ]);
-      say(`ciphertext handles: ${handles.map((h) => h.slice(0, 12) + '…').join(', ')}`);
+      say(t('密文句柄：', 'ciphertext handles: ') + `${handles.map((h) => h.slice(0, 12) + '…').join(', ')}`);
       return wallet.writeContract({
         address: contracts.pool!,
         abi: poolAbi,
@@ -198,7 +202,7 @@ export default function Trade() {
     });
 
   const settle = () =>
-    run('settle epoch', async () => {
+    run(t('结算周期', 'settle epoch'), async () => {
       const { wallet, account } = w();
       const pool = contracts.pool!;
       const id = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'currentEpoch' });
@@ -206,7 +210,7 @@ export default function Trade() {
       if (e[2] === 0) {
         const h = await wallet.writeContract({ address: pool, abi: poolAbi, functionName: 'close', account, chain: chain });
         await publicClient.waitForTransactionReceipt({ hash: h });
-        say(`epoch ${id} closed`);
+        say(t(`周期 ${id} 已关闭`, `epoch ${id} closed`));
       }
       for (let i = 0; i < 40; i++) {
         e = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'epochs', args: [id] });
@@ -220,12 +224,12 @@ export default function Trade() {
           chain: chain,
         });
         await publicClient.waitForTransactionReceipt({ hash: h });
-        say(`epoch ${id}: ${PHASES[e[2]]} chunk done`);
+        say(t(`周期 ${id}：${PHASES_ZH[e[2]]} 分块完成`, `epoch ${id}: ${PHASES[e[2]]} chunk done`));
       }
     });
 
   const reveal = () =>
-    run('decrypt my balances (wallet signature)', async () => {
+    run(t('解密我的余额（钱包签名）', 'decrypt my balances (wallet signature)'), async () => {
       const { wallet, account } = w();
       const pool = contracts.pool!;
       const [b, q] = await publicClient.readContract({
@@ -259,9 +263,11 @@ export default function Trade() {
     return (
       <main>
         <div className="notice">
-          Contracts are not deployed yet. Deploy with <span className="mono">npm run deploy:bsc</span> in{' '}
-          <span className="mono">contracts/</span>, then set the <span className="mono">NEXT_PUBLIC_*_ADDRESS</span>{' '}
-          variables (see README).
+          {t('合约尚未部署。请在 ', 'Contracts are not deployed yet. Deploy with ')}
+          <span className="mono">npm run deploy:bsc</span>
+          {t(' （contracts/ 目录）完成部署，然后设置 ', ' in contracts/, then set the ')}
+          <span className="mono">NEXT_PUBLIC_*_ADDRESS</span>
+          {t(' 环境变量（见 README）。', ' variables (see README).')}
         </div>
         <SelfTest />
       </main>
@@ -274,101 +280,101 @@ export default function Trade() {
   return (
     <main>
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 20 }}>
-        <h2 style={{ margin: 0 }}>cBNB / cUSDT · sealed batch</h2>
+        <h2 style={{ margin: 0 }}>cBNB / cUSDT · {t('密封批次', 'sealed batch')}</h2>
         {account ? (
           <span className="mono addr">{account}</span>
         ) : (
           <button className="btn" onClick={connect}>
-            Connect wallet
+            {t('连接钱包', 'Connect wallet')}
           </button>
         )}
       </div>
 
       <div className="grid">
         <div className="card">
-          <h3>Current epoch</h3>
+          <h3>{t('当前周期', 'Current epoch')}</h3>
           {epoch ? (
             <table>
               <tbody>
-                <tr><td>Epoch</td><td className="mono">#{epoch.id.toString()}</td></tr>
-                <tr><td>Phase</td><td>{PHASES[epoch.phase]}</td></tr>
-                <tr><td>Closes in</td><td>{epoch.phase === 0 ? `${left}s` : '—'}</td></tr>
-                <tr><td>Sealed orders</td><td>{epoch.orders.toString()} (contents encrypted)</td></tr>
-                <tr><td>Reference mid</td><td>${unitsToUsdPerBnb(epoch.price)} / BNB</td></tr>
-                <tr><td>You have an order</td><td>{epoch.mine ? 'yes' : 'no'}</td></tr>
+                <tr><td>{t('周期', 'Epoch')}</td><td className="mono">#{epoch.id.toString()}</td></tr>
+                <tr><td>{t('阶段', 'Phase')}</td><td>{t(PHASES_ZH[epoch.phase]!, PHASES[epoch.phase]!)}</td></tr>
+                <tr><td>{t('剩余时间', 'Closes in')}</td><td>{epoch.phase === 0 ? `${left}s` : '—'}</td></tr>
+                <tr><td>{t('密封订单', 'Sealed orders')}</td><td>{epoch.orders.toString()} {t('（内容已加密）', '(contents encrypted)')}</td></tr>
+                <tr><td>{t('参考中间价', 'Reference mid')}</td><td>${unitsToUsdPerBnb(epoch.price)} / BNB</td></tr>
+                <tr><td>{t('你是否已下单', 'You have an order')}</td><td>{epoch.mine ? t('是', 'yes') : t('否', 'no')}</td></tr>
               </tbody>
             </table>
           ) : (
-            <p>loading…</p>
+            <p>{t('加载中…', 'loading…')}</p>
           )}
           <div className="row" style={{ marginTop: 14 }}>
             <button className="btn ghost" disabled={busy || !account || !(canClose || (epoch && epoch.phase > 0 && epoch.phase < 3))} onClick={settle}>
-              Close &amp; settle
+              {t('关闭并结算', 'Close & settle')}
             </button>
           </div>
         </div>
 
         <div className="card">
-          <h3>1. Get test tokens</h3>
+          <h3>{t('1. 领取演示代币', '1. Get demo tokens')}</h3>
           <div className="row">
-            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('base')}>Faucet cBNB</button>
-            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('quote')}>Faucet cUSDT</button>
-            <button className="btn ghost" disabled={busy || !account} onClick={enable}>Allow pool</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('base')}>{t('领取 cBNB', 'Faucet cBNB')}</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('quote')}>{t('领取 cUSDT', 'Faucet cUSDT')}</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={enable}>{t('授权资金池', 'Allow pool')}</button>
           </div>
-          <h3 style={{ marginTop: 18 }}>2. Deposit / withdraw</h3>
-          <label>Asset</label>
+          <h3 style={{ marginTop: 18 }}>{t('2. 存入 / 提取', '2. Deposit / withdraw')}</h3>
+          <label>{t('资产', 'Asset')}</label>
           <select value={depAsset} onChange={(e) => setDepAsset(e.target.value as 'base' | 'quote')}>
             <option value="quote">USDT</option>
             <option value="base">BNB</option>
           </select>
-          <label>Amount (encrypted before sending)</label>
+          <label>{t('金额（发送前加密）', 'Amount (encrypted before sending)')}</label>
           <input value={depAmt} onChange={(e) => setDepAmt(e.target.value)} />
           <div className="row" style={{ marginTop: 12 }}>
-            <button className="btn" disabled={busy || !account} onClick={() => moveFunds('deposit')}>Deposit</button>
-            <button className="btn ghost" disabled={busy || !account} onClick={() => moveFunds('withdraw')}>Withdraw</button>
+            <button className="btn" disabled={busy || !account} onClick={() => moveFunds('deposit')}>{t('存入', 'Deposit')}</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={() => moveFunds('withdraw')}>{t('提取', 'Withdraw')}</button>
           </div>
         </div>
 
         <div className="card">
-          <h3>3. Place a sealed order</h3>
-          <label>Side</label>
+          <h3>{t('3. 提交密封订单', '3. Place a sealed order')}</h3>
+          <label>{t('方向', 'Side')}</label>
           <select value={side} onChange={(e) => setSide(e.target.value as 'buy' | 'sell')}>
-            <option value="buy">Buy BNB</option>
-            <option value="sell">Sell BNB</option>
+            <option value="buy">{t('买入 BNB', 'Buy BNB')}</option>
+            <option value="sell">{t('卖出 BNB', 'Sell BNB')}</option>
           </select>
-          <label>Size (BNB)</label>
+          <label>{t('数量（BNB）', 'Size (BNB)')}</label>
           <input value={size} onChange={(e) => setSize(e.target.value)} />
-          <label>{side === 'buy' ? 'Max' : 'Min'} price ($ per BNB)</label>
+          <label>{side === 'buy' ? t('最高价（美元 / BNB）', 'Max price ($ per BNB)') : t('最低价（美元 / BNB）', 'Min price ($ per BNB)')}</label>
           <input value={limit} onChange={(e) => setLimit(e.target.value)} />
           <button className="btn" style={{ marginTop: 14 }} disabled={busy || !account || epoch?.phase !== 0 || epoch?.mine} onClick={place}>
-            Encrypt &amp; submit
+            {t('加密并提交', 'Encrypt & submit')}
           </button>
         </div>
 
         <div className="card">
-          <h3>4. Only you can see this</h3>
+          <h3>{t('4. 只有你能看到', '4. Only you can see this')}</h3>
           {bal ? (
             <table>
               <tbody>
-                <tr><td>Pool BNB</td><td>{formatUnits(bal.base, BASE_DECIMALS)}</td></tr>
-                <tr><td>Pool USDT</td><td>{formatUnits(bal.quote, QUOTE_DECIMALS)}</td></tr>
+                <tr><td>{t('池内 BNB', 'Pool BNB')}</td><td>{formatUnits(bal.base, BASE_DECIMALS)}</td></tr>
+                <tr><td>{t('池内 USDT', 'Pool USDT')}</td><td>{formatUnits(bal.quote, QUOTE_DECIMALS)}</td></tr>
                 {bal.fill !== undefined && (
-                  <tr><td>Last fill</td><td>{formatUnits(bal.fill, BASE_DECIMALS)} BNB</td></tr>
+                  <tr><td>{t('最近成交', 'Last fill')}</td><td>{formatUnits(bal.fill, BASE_DECIMALS)} BNB</td></tr>
                 )}
               </tbody>
             </table>
           ) : (
-            <p>Balances and fills are ciphertext on-chain. Sign once to decrypt yours.</p>
+            <p>{t('余额和成交在链上都是密文。签名一次即可解密你自己的数据。', 'Balances and fills are ciphertext on-chain. Sign once to decrypt yours.')}</p>
           )}
           <button className="btn ghost" style={{ marginTop: 14 }} disabled={busy || !account} onClick={reveal}>
-            Decrypt mine
+            {t('解密我的数据', 'Decrypt mine')}
           </button>
         </div>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3>Activity</h3>
-        <div className="log">{log.join('\n') || 'Nothing yet.'}</div>
+        <h3>{t('操作记录', 'Activity')}</h3>
+        <div className="log">{log.join('\n') || t('暂无记录。', 'Nothing yet.')}</div>
       </div>
       <SelfTest />
     </main>
