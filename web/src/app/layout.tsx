@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Fragment_Mono, Inter_Tight } from 'next/font/google';
 import Link from 'next/link';
 
+import Countdown from '@/components/Countdown';
 import Motion from '@/components/Motion';
 import Nav from '@/components/Nav';
 import { APP_NAME, TAGLINE } from '@/lib/brand';
@@ -63,8 +64,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div className="footer-big" aria-hidden>
               {APP_NAME}
             </div>
-            <div className="mono" style={{ color: 'rgba(244,242,236,.4)' }}>
-              © 2026 {APP_NAME} · name not final
+            <div className="footer-end">
+              <div className="mono" style={{ color: 'rgba(244,242,236,.4)' }}>
+                © 2026 {APP_NAME} · name not final
+              </div>
+              <div className="footer-deadline">
+                <div className="mono" style={{ color: 'rgba(244,242,236,.5)', marginBottom: 8 }}>
+                  BNB Privacy Hackathon · submissions close
+                </div>
+                <Countdown />
+              </div>
             </div>
           </div>
         </footer>

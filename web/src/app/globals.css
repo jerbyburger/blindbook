@@ -1380,3 +1380,22 @@ input[type='range'] {
     font-size: 22px;
   }
 }
+
+.footer-end {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(244, 242, 236, 0.12);
+}
+
+.footer .countdown .num {
+  color: var(--paper);
+}
+
+.footer .countdown .lbl,
+.footer .countdown .sep {
+  color: rgba(244, 242, 236, 0.45);
+}

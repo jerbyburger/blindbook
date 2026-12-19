@@ -5,7 +5,6 @@ import { useEffect, useRef } from 'react';
 
 import { loadFrameScrubber, type FrameScrubber } from '@/components/fx/frame-scrubber';
 
-import Countdown from './Countdown';
 import { Roll } from './Text';
 
 /** [fade in from, fully in at, fade out from, gone at], in scroll progress 0..1. */
@@ -175,13 +174,7 @@ export default function ScrollStory({ frames }: { frames?: string }) {
           </div>
         </div>
         <div className="story-layer bottom" data-beat={beat(B.hero)}>
-          <div className="wrap row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div>
-              <div className="mono muted" style={{ marginBottom: 8 }}>
-                BNB Privacy Hackathon · submissions close
-              </div>
-              <Countdown />
-            </div>
+          <div className="wrap row" style={{ justifyContent: 'flex-end' }}>
             <span className="mono muted">Scroll ↓</span>
           </div>
         </div>
