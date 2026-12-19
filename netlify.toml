@@ -1,0 +1,10 @@
+# Netlify builds the web app from GitHub (same flow as the Competual deploy).
+# Contract addresses go in Netlify env vars: NEXT_PUBLIC_POOL_ADDRESS, NEXT_PUBLIC_BASE_ADDRESS,
+# NEXT_PUBLIC_QUOTE_ADDRESS, NEXT_PUBLIC_ORACLE_ADDRESS (optional: NEXT_PUBLIC_BSC_RPC_URL).
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

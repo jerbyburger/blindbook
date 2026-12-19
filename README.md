@@ -1,0 +1,85 @@
+# darkpool (working title)
+
+**A quantum-safe dark pool on BNB Chain.** Traders submit sealed orders whose side, size and limit
+price are encrypted with [Zama FHEVM](https://docs.zama.ai). The contract matches them in batches at
+an oracle midpoint without ever decrypting them, and each trader can decrypt only their own fill.
+
+Built for the BNB Chain Privacy Hackathon (Zama track). Testnet only, not audited.
+
+## Why "quantum-safe"
+
+- **Front-running:** on a public DEX every order is visible in the mempool. Here only ciphertext is.
+- **Harvest now, decrypt later:** chain data is stored forever. Data encrypted to elliptic-curve keys
+  could be opened by a future quantum computer. Zama's TFHE is lattice-based (the same family as
+  NIST's post-quantum standards), so sealed orders stay sealed.
+- **Withdrawals:** wallets still sign with ECDSA, which quantum computers would break. Traders can opt
+  into **PQ mode**: every withdrawal then also needs a one-time **Lamport** (hash-based) signature, and
+  the key rotates on each use.
+
+Honest limits: the fact that an address ordered in an epoch, deposit and withdraw events, and the
+reference price are public. PQ mode protects withdrawals only, not order placement.
+
+## How a batch works
+
+1. **Open:** each trader places one encrypted order `(isBuy, size, limit)` per epoch.
+2. **`close()`:** after the epoch ends, anyone snapshots the oracle midpoint.
+3. **`settleStep()` pass 1:** for each order, check the limit against the mid and the trader's
+   encrypted balance; sum eligible buys and sells. `matched = min(buys, sells)`.
+4. **Pass 2:** fill first-come-first-served up to `matched`, move encrypted balances. Both branches
+   (buy and sell) are computed for every order, so the side never leaks.
+
+Settlement is chunked so each transaction stays under Zama's per-transaction FHE limits
+(20M HCU, 5M depth). Measured: a 4-order chunk uses ~7.3M HCU and ~2.3M depth.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `contracts/contracts/DarkPool.sol` | Batch auction, encrypted balances, PQ withdraw mode |
+| `contracts/contracts/ConfidentialToken.sol` | Minimal encrypted-balance token (ERC-7984 shape) with a testnet faucet |
+| `contracts/contracts/oracle/MockPriceOracle.sol` | Owner-set midpoint (swap for Chainlink later) |
+| `contracts/contracts/pq/LamportLib.sol` | Lamport one-time signature verifier (SHA-256) |
+| `contracts/test/DarkPool.ts` | 10 tests on Zama's local FHE mock |
+| `web/` | Next.js app: landing page + `/trade` (encrypts in the browser with `@fhevm/sdk`) |
+
+Units: cBNB has 3 decimals (1 unit = 0.001 BNB), cUSDT has 6. Price is cUSDT units per cBNB unit,
+so $700/BNB = `700000`.
+
+## Run it
+
+```bash
+cd contracts
+npm install
+npm test                      # 10 passing, uses Zama's local cleartext FHE stack
+
+cd ../web
+npm install
+npm run dev                   # http://localhost:3000
+```
+
+## Deploy to BSC testnet
+
+You need a throwaway deployer wallet with testnet BNB (BNB Chain testnet faucet). Never use a wallet
+that holds real funds. Hardhat keeps the key in its encrypted keystore, not in a file:
+
+```bash
+cd contracts
+npx hardhat keystore set DEPLOYER_PRIVATE_KEY
+npx hardhat keystore set BSC_TESTNET_RPC_URL      # e.g. https://data-seed-prebsc-1-s1.bnbchain.org:8545
+npm run deploy:bscTestnet
+```
+
+Then put the four printed addresses in `web/.env.local` (see `web/.env.example`) and in the Netlify
+site's environment variables.
+
+## Netlify
+
+`netlify.toml` builds `web/` from GitHub. Link the repo in Netlify, set the `NEXT_PUBLIC_*` variables,
+and push.
+
+## Roadmap
+
+- PQ mode in the web app (browser-side Lamport keys)
+- Chainlink BNB/USD feed instead of the mock oracle
+- Keeper bot that closes and settles epochs automatically
+- Front-running demo bot for the video
