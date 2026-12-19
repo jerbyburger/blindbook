@@ -42,6 +42,13 @@ export default defineConfig({
       url: configVariable('BSC_TESTNET_RPC_URL'),
       accounts: [configVariable('DEPLOYER_PRIVATE_KEY')],
     },
+    bsc: {
+      type: 'http',
+      chainType: 'l1',
+      chainId: 56,
+      url: configVariable('BSC_RPC_URL'),
+      accounts: [configVariable('DEPLOYER_PRIVATE_KEY')],
+    },
   },
   verify: {
     etherscan: {

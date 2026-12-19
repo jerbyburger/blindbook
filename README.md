@@ -57,24 +57,36 @@ npm install
 npm run dev                   # http://localhost:3000
 ```
 
-## Deploy to BSC testnet
+## Deploy to BSC mainnet
 
-You need a throwaway deployer wallet with testnet BNB (BNB Chain testnet faucet). Never use a wallet
-that holds real funds. Hardhat keeps the key in its encrypted keystore, not in a file:
+The web app targets BSC mainnet by default (`NEXT_PUBLIC_NETWORK=bsc`; set `bscTestnet` for testnet).
+The pool still trades the free faucet tokens cBNB and cUSDT: they have no value, and the price comes from a
+demo oracle the deployer controls. Nothing here is audited.
+
+You need:
+
+1. A **fresh deployer wallet** holding a little real BNB for gas. Use a new wallet, not your main one.
+2. A **Zama API key** for the mainnet relayer (`relayer.mainnet.zama.org` rejects requests without one).
+
+Hardhat keeps the key in its encrypted keystore, not in a file:
 
 ```bash
 cd contracts
 npx hardhat keystore set DEPLOYER_PRIVATE_KEY
-npx hardhat keystore set BSC_TESTNET_RPC_URL      # e.g. https://data-seed-prebsc-1-s1.bnbchain.org:8545
-npm run deploy:bscTestnet
+npx hardhat keystore set BSC_RPC_URL              # e.g. https://bsc-dataseed.bnbchain.org
+npm run deploy:bsc
 ```
 
-Then put the four printed addresses in `web/.env.local` (see `web/.env.example`) and in the Netlify
-site's environment variables.
+Then put the four printed addresses and `ZAMA_API_KEY` in `web/.env.local` (see `web/.env.example`) and in
+the Netlify site's environment variables. The browser never sees the API key: the SDK calls
+`/api/relayer/*` on our own site, which adds the key on the server and forwards only relayer endpoints.
+
+For testnet instead: `BSC_TESTNET_RPC_URL`, `npm run deploy:bscTestnet`, `NEXT_PUBLIC_NETWORK=bscTestnet`
+(no API key needed).
 
 ## Netlify
 
-`netlify.toml` builds `web/` from GitHub. Link the repo in Netlify, set the `NEXT_PUBLIC_*` variables,
+`netlify.toml` builds `web/` from GitHub. Link the repo in Netlify, set the `NEXT_PUBLIC_*` variables and `ZAMA_API_KEY`,
 and push.
 
 ## Roadmap

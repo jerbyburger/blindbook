@@ -1,6 +1,18 @@
 import { defineChain, type Address } from 'viem';
 
-export const bscTestnet = defineChain({
+/** Which BNB chain the app talks to: 'bsc' (mainnet, default) or 'bscTestnet'. */
+export const NETWORK: 'bsc' | 'bscTestnet' = process.env.NEXT_PUBLIC_NETWORK === 'bscTestnet' ? 'bscTestnet' : 'bsc';
+export const isMainnet = NETWORK === 'bsc';
+
+const bscMainnet = defineChain({
+  id: 56,
+  name: 'BNB Smart Chain',
+  nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+  rpcUrls: { default: { http: [process.env.NEXT_PUBLIC_BSC_RPC_URL || 'https://bsc-dataseed.bnbchain.org'] } },
+  blockExplorers: { default: { name: 'BscScan', url: 'https://bscscan.com' } },
+});
+
+const bscTestnet = defineChain({
   id: 97,
   name: 'BNB Smart Chain Testnet',
   nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
@@ -11,9 +23,13 @@ export const bscTestnet = defineChain({
   testnet: true,
 });
 
+export const chain = isMainnet ? bscMainnet : bscTestnet;
+export const chainIdHex = `0x${chain.id.toString(16)}`;
+export const NETWORK_LABEL = isMainnet ? 'BSC mainnet' : 'BSC testnet';
+
 const addr = (v: string | undefined) => (v && /^0x[0-9a-fA-F]{40}$/.test(v) ? (v as Address) : undefined);
 
-/** Filled in after `npm run deploy:bscTestnet` in /contracts (see README). */
+/** Filled in after `npm run deploy:bsc` (or deploy:bscTestnet) in /contracts (see README). */
 export const contracts = {
   pool: addr(process.env.NEXT_PUBLIC_POOL_ADDRESS),
   base: addr(process.env.NEXT_PUBLIC_BASE_ADDRESS),

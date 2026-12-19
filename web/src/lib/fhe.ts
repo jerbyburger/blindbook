@@ -1,8 +1,10 @@
 'use client';
 
-// Browser-side Zama FHEVM client for BSC testnet. Loaded lazily (the TFHE WASM is large)
+// Browser-side Zama FHEVM client for BNB Chain (mainnet or testnet, see config.ts). Loaded lazily (the TFHE WASM is large)
 // and only in the browser. Encryption happens here, so plaintext orders never leave the page.
 import type { Address, Hex, PublicClient, WalletClient } from 'viem';
+
+import { isMainnet } from './config';
 
 type FhevmClientLike = {
   ready: Promise<unknown>;
@@ -21,23 +23,32 @@ let clientPromise: Promise<FhevmClientLike> | undefined;
 export function getFhevm(publicClient: PublicClient): Promise<FhevmClientLike> {
   clientPromise ??= (async () => {
     const sdk = await import('@fhevm/sdk/viem');
-    const { bscTestnet, sepolia: fhevmSepolia } = await import('@fhevm/sdk/chains');
+    const chains = await import('@fhevm/sdk/chains');
     const { createPublicClient, http } = await import('viem');
-    const { sepolia } = await import('viem/chains');
+    const viemChains = await import('viem/chains');
     if (!sdk.hasFhevmRuntimeConfig()) {
       // Embedded WASM + single thread: works on static hosting without COOP/COEP headers.
       sdk.setFhevmRuntimeConfig({ wasmAssetLoadMode: 'embedded-base64', singleThread: true });
     }
-    // BSC testnet shares Zama's testnet gateway; the FHE key is verified against the
-    // KMSGeneration contract on Ethereum Sepolia, so the SDK needs a Sepolia reader too.
-    const sepoliaClient = createPublicClient({
-      chain: sepolia,
-      transport: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com'),
+    // Mainnet: Zama's relayer needs an API key, so requests go through our own /api/relayer route, which adds the
+    // key on the server (it never reaches the browser). Testnet: the public relayer, no key.
+    // The FHE key is verified against the KMSGeneration contract on Ethereum (mainnet or Sepolia).
+    const base = isMainnet ? chains.bsc : chains.bscTestnet;
+    const fhevmChain = isMainnet
+      ? chains.defineFhevmChain({ ...base, fhevm: { ...base.fhevm, relayerUrl: `${window.location.origin}/api/relayer` } } as never)
+      : base;
+    const ethClient = createPublicClient({
+      chain: isMainnet ? viemChains.mainnet : viemChains.sepolia,
+      transport: http(
+        isMainnet
+          ? process.env.NEXT_PUBLIC_ETHEREUM_RPC_URL || 'https://ethereum-rpc.publicnode.com'
+          : process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com',
+      ),
     });
     const client = sdk.createFhevmClient({
       publicClient,
-      chain: bscTestnet,
-      options: { keyVerification: { chain: fhevmSepolia, client: sepoliaClient } },
+      chain: fhevmChain,
+      options: { keyVerification: { chain: isMainnet ? chains.mainnet : chains.sepolia, client: ethClient } },
     } as never) as unknown as FhevmClientLike;
     await client.ready;
     return client;

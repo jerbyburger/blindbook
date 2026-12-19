@@ -32,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   Trade in the dark. Settle in the open.
                 </p>
                 <p className="muted" style={{ color: 'rgba(244,242,236,.55)', maxWidth: 420 }}>
-                  Testnet demo for the BNB Chain Privacy Hackathon (Zama track). Not audited. Test tokens only, no real
+                  Hackathon build for the BNB Chain Privacy Hackathon (Zama track). Not audited. Free demo tokens only, no real
                   funds.
                 </p>
               </div>
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <div>
                 <h4>APP</h4>
                 <ul>
-                  <li><Link href="/trade">Launch testnet app</Link></li>
+                  <li><Link href="/trade">Launch app</Link></li>
                   <li><Link href="/trade">Encryption self-test</Link></li>
                 </ul>
               </div>

@@ -199,7 +199,7 @@ export default function Home() {
               <Words className="h-lg" text="Numbers from our own test runs." />
             </div>
             <p className="lead rv" suppressHydrationWarning style={d(120)}>
-              From the contract test suite on the FHEVM mock and the live BSC-testnet relayer. Testnet, unaudited.
+              From the contract test suite on the FHEVM mock and Zama’s live BSC-testnet relayer. Unaudited.
             </p>
           </div>
           <div className="stats">
@@ -231,7 +231,7 @@ export default function Home() {
               [
                 ['Zama FHEVM', 'Encrypted integers and booleans computed on-chain.'],
                 ['TFHE · lattices', 'Security from Learning With Errors, believed quantum-resistant.'],
-                ['BNB Smart Chain', 'Fast, cheap blocks; deployed on BSC testnet.'],
+                ['BNB Smart Chain', 'Fast, cheap blocks; Zama runs FHE on BSC mainnet.'],
                 ['Lamport signatures', 'Hash-based one-time keys guard PQ-mode withdrawals.'],
                 ['Oracle midpoint', 'One reference price per batch, no order book to game.'],
                 ['Threshold KMS', 'Decryption keys split across a network, never held by one party.'],
@@ -286,8 +286,8 @@ export default function Home() {
               ['What still leaks?', 'Which addresses placed an order in an epoch, how many orders there were, and when deposits and withdrawals happen. Side, size, limit, balances and fills stay encrypted.'],
               ['Who can decrypt my order?', 'Only addresses the contract allows. Decryption runs through Zama’s threshold key network, so no single party holds the key. You decrypt your own balance and fill with a signed permit.'],
               ['Why only 32 orders per batch?', 'FHE operations have a per-transaction budget on-chain. Settlement runs in chunks: a chunk of 4 orders uses about 7.3M of the 20M budget, so a full batch settles over several transactions.'],
-              ['Where does the price come from?', 'On testnet, a mock oracle set to $700 per BNB. A Chainlink feed is on the roadmap.'],
-              ['Can I use it with real money?', 'No. This is a hackathon build on BSC testnet with test tokens from a faucet. It has not been audited.'],
+              ['Where does the price come from?', 'For now, a demo oracle set to $700 per BNB by the deployer. A Chainlink feed is on the roadmap.'],
+              ['Can I use it with real money?', 'No. The pool trades free demo tokens (cBNB, cUSDT) from a faucet; they have no value and are not real BNB or USDT. It has not been audited, and the price comes from a demo oracle.'],
             ].map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>
@@ -302,12 +302,12 @@ export default function Home() {
       <section className="cta">
         <div className="cta-bg" aria-hidden />
         <div className="wrap" style={{ position: 'relative' }}>
-          <span className="eyebrow rv" suppressHydrationWarning>BSC testnet · live encryption</span>
+          <span className="eyebrow rv" suppressHydrationWarning>BNB Chain · live encryption</span>
           <Words as="h2" className="h-xl" text="Place an order nobody can read." />
           <div className="row rv" suppressHydrationWarning style={{ justifyContent: 'center', marginTop: 36, gap: 12, ...d(200) }}>
             <Link href="/trade" className="btn">
               <span className="dot" />
-              <Roll text="Launch testnet app" />
+              <Roll text="Launch app" />
             </Link>
             <Link href="#how" className="btn light">
               <Roll text="How it works" />

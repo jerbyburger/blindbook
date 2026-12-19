@@ -20,7 +20,7 @@ export default function Nav() {
         </nav>
         <Link href="/trade" className="btn">
           <span className="dot" />
-          <Roll text="Launch testnet app" />
+          <Roll text="Launch app" />
         </Link>
       </div>
     </header>

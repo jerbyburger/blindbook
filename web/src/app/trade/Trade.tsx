@@ -14,7 +14,7 @@ import {
 } from 'viem';
 
 import { PHASES, oracleAbi, poolAbi, tokenAbi } from '@/lib/abi';
-import { BASE_DECIMALS, QUOTE_DECIMALS, SETTLE_CHUNK, bscTestnet, contracts, isDeployed } from '@/lib/config';
+import { BASE_DECIMALS, QUOTE_DECIMALS, SETTLE_CHUNK, chain, chainIdHex, contracts, isDeployed } from '@/lib/config';
 import { decryptMine, encrypt } from '@/lib/fhe';
 
 import SelfTest from './SelfTest';
@@ -33,7 +33,7 @@ const usdPerBnbToUnits = (usd: string) => parseUnits(usd || '0', QUOTE_DECIMALS 
 const unitsToUsdPerBnb = (u: bigint) => formatUnits(u, QUOTE_DECIMALS - BASE_DECIMALS);
 
 export default function Trade() {
-  const publicClient = useMemo(() => createPublicClient({ chain: bscTestnet, transport: http() }), []);
+  const publicClient = useMemo(() => createPublicClient({ chain: chain, transport: http() }), []);
   const [wallet, setWallet] = useState<WalletClient>();
   const [account, setAccount] = useState<Address>();
   const [epoch, setEpoch] = useState<EpochView>();
@@ -82,22 +82,22 @@ export default function Trade() {
     if (!window.ethereum) return say('No browser wallet found. Install MetaMask or Rabby.');
     const [addr] = (await window.ethereum.request({ method: 'eth_requestAccounts' })) as Address[];
     try {
-      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x61' }] });
+      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] });
     } catch {
       await window.ethereum.request({
         method: 'wallet_addEthereumChain',
         params: [
           {
-            chainId: '0x61',
-            chainName: bscTestnet.name,
-            nativeCurrency: bscTestnet.nativeCurrency,
-            rpcUrls: bscTestnet.rpcUrls.default.http,
-            blockExplorerUrls: [bscTestnet.blockExplorers.default.url],
+            chainId: chainIdHex,
+            chainName: chain.name,
+            nativeCurrency: chain.nativeCurrency,
+            rpcUrls: chain.rpcUrls.default.http,
+            blockExplorerUrls: [chain.blockExplorers.default.url],
           },
         ],
       });
     }
-    setWallet(createWalletClient({ account: addr, chain: bscTestnet, transport: custom(window.ethereum) }));
+    setWallet(createWalletClient({ account: addr, chain: chain, transport: custom(window.ethereum) }));
     setAccount(addr);
     say(`connected ${addr}`);
   }
@@ -133,7 +133,7 @@ export default function Trade() {
         abi: tokenAbi,
         functionName: 'faucet',
         account,
-        chain: bscTestnet,
+        chain: chain,
       });
     });
 
@@ -154,7 +154,7 @@ export default function Trade() {
           functionName: 'setOperator',
           args: [contracts.pool!, true],
           account,
-          chain: bscTestnet,
+          chain: chain,
         });
         await publicClient.waitForTransactionReceipt({ hash: h });
       }
@@ -174,7 +174,7 @@ export default function Trade() {
         functionName: kind,
         args: [isBase, handles[0], inputProof],
         account,
-        chain: bscTestnet,
+        chain: chain,
       });
     });
 
@@ -193,7 +193,7 @@ export default function Trade() {
         functionName: 'placeOrder',
         args: [handles[0], handles[1], handles[2], inputProof],
         account,
-        chain: bscTestnet,
+        chain: chain,
       });
     });
 
@@ -204,7 +204,7 @@ export default function Trade() {
       const id = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'currentEpoch' });
       let e = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'epochs', args: [id] });
       if (e[2] === 0) {
-        const h = await wallet.writeContract({ address: pool, abi: poolAbi, functionName: 'close', account, chain: bscTestnet });
+        const h = await wallet.writeContract({ address: pool, abi: poolAbi, functionName: 'close', account, chain: chain });
         await publicClient.waitForTransactionReceipt({ hash: h });
         say(`epoch ${id} closed`);
       }
@@ -217,7 +217,7 @@ export default function Trade() {
           functionName: 'settleStep',
           args: [id, SETTLE_CHUNK],
           account,
-          chain: bscTestnet,
+          chain: chain,
         });
         await publicClient.waitForTransactionReceipt({ hash: h });
         say(`epoch ${id}: ${PHASES[e[2]]} chunk done`);
@@ -259,7 +259,7 @@ export default function Trade() {
     return (
       <main>
         <div className="notice">
-          Contracts are not deployed yet. Deploy with <span className="mono">npm run deploy:bscTestnet</span> in{' '}
+          Contracts are not deployed yet. Deploy with <span className="mono">npm run deploy:bsc</span> in{' '}
           <span className="mono">contracts/</span>, then set the <span className="mono">NEXT_PUBLIC_*_ADDRESS</span>{' '}
           variables (see README).
         </div>

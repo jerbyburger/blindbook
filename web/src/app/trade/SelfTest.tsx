@@ -3,13 +3,13 @@
 import { useMemo, useState } from 'react';
 import { createPublicClient, http, type Address } from 'viem';
 
-import { bscTestnet } from '@/lib/config';
+import { chain, NETWORK_LABEL } from '@/lib/config';
 import { encrypt } from '@/lib/fhe';
 
-// Diagnostic: loads the Zama WASM and asks the BSC-testnet relayer for an input proof.
+// Diagnostic: loads the Zama WASM and asks Zama's relayer for an input proof.
 // Needs no wallet and no deployed contract. Open /trade?selftest=1.
 export default function SelfTest() {
-  const publicClient = useMemo(() => createPublicClient({ chain: bscTestnet, transport: http() }), []);
+  const publicClient = useMemo(() => createPublicClient({ chain: chain, transport: http() }), []);
   const [out, setOut] = useState('');
 
   async function go() {
@@ -33,7 +33,7 @@ export default function SelfTest() {
   return (
     <div className="card" style={{ marginTop: 16 }} data-testid="selftest">
       <h3>Encryption self-test</h3>
-      <p>Loads Zama&apos;s FHE engine and requests an input proof from the BSC testnet relayer.</p>
+      <p>Loads Zama&apos;s FHE engine and requests an input proof from Zama&apos;s relayer on {NETWORK_LABEL}.</p>
       <button className="btn ghost" style={{ marginTop: 10 }} onClick={go}>
         Run self-test
       </button>

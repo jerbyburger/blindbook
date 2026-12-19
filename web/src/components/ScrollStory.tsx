@@ -165,7 +165,7 @@ export default function ScrollStory({ frames }: { frames?: string }) {
             <div className="row" style={{ marginTop: 28, gap: 12 }}>
               <Link href="/trade" className="btn">
                 <span className="dot" />
-                <Roll text="Launch testnet app" />
+                <Roll text="Launch app" />
               </Link>
               <Link href="#demo" className="btn light">
                 <Roll text="See the difference" />
