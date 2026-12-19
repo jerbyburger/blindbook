@@ -1,6 +1,8 @@
-# Netlify builds the web app from GitHub (same flow as the Competual deploy).
-# Contract addresses go in Netlify env vars: NEXT_PUBLIC_POOL_ADDRESS, NEXT_PUBLIC_BASE_ADDRESS,
-# NEXT_PUBLIC_QUOTE_ADDRESS, NEXT_PUBLIC_ORACLE_ADDRESS (optional: NEXT_PUBLIC_BSC_RPC_URL).
+# Netlify builds the web app from GitHub on every push.
+# Network switch (Netlify env vars, then redeploy):
+#   testnet: NEXT_PUBLIC_NETWORK=bscTestnet   (no Zama key needed)
+#   mainnet: NEXT_PUBLIC_NETWORK=bsc  +  ZAMA_API_KEY=<key, marked secret>
+# Contract addresses for both networks are built in (web/src/lib/config.ts).
 [build]
   base = "web"
   command = "npm run build"

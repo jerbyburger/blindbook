@@ -30,12 +30,28 @@ export const NETWORK_LABEL_ZH = isMainnet ? 'BSC 主网' : 'BSC 测试网';
 
 const addr = (v: string | undefined) => (v && /^0x[0-9a-fA-F]{40}$/.test(v) ? (v as Address) : undefined);
 
-/** Filled in after `npm run deploy:bsc` (or deploy:bscTestnet) in /contracts (see README). */
+/**
+ * Deployed contracts per network. Switching networks is one setting (NEXT_PUBLIC_NETWORK);
+ * the NEXT_PUBLIC_*_ADDRESS env vars still override these if set.
+ */
+const DEPLOYMENTS: Record<'bsc' | 'bscTestnet', Partial<Record<'pool' | 'base' | 'quote' | 'oracle', Address>>> = {
+  bsc: {
+    pool: '0xE2933f205580692BB945B275629470CCB7efd6C8',
+    base: '0xF74779966cCEDbd703E9EBF87Ec91D475097E5B7',
+    quote: '0x5990d35E71067DcAC76ED42447275c8f719ce82F',
+    oracle: '0x9eDB0711f0412E98338639711c7B254a64152778',
+  },
+  bscTestnet: {
+    // Filled in after `npm run deploy:bscTestnet` in /contracts.
+  },
+};
+
+const d = DEPLOYMENTS[NETWORK];
 export const contracts = {
-  pool: addr(process.env.NEXT_PUBLIC_POOL_ADDRESS),
-  base: addr(process.env.NEXT_PUBLIC_BASE_ADDRESS),
-  quote: addr(process.env.NEXT_PUBLIC_QUOTE_ADDRESS),
-  oracle: addr(process.env.NEXT_PUBLIC_ORACLE_ADDRESS),
+  pool: addr(process.env.NEXT_PUBLIC_POOL_ADDRESS) ?? d.pool,
+  base: addr(process.env.NEXT_PUBLIC_BASE_ADDRESS) ?? d.base,
+  quote: addr(process.env.NEXT_PUBLIC_QUOTE_ADDRESS) ?? d.quote,
+  oracle: addr(process.env.NEXT_PUBLIC_ORACLE_ADDRESS) ?? d.oracle,
 };
 
 export const isDeployed = Boolean(contracts.pool && contracts.base && contracts.quote && contracts.oracle);
