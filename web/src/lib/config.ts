@@ -41,8 +41,12 @@ const DEPLOYMENTS: Record<'bsc' | 'bscTestnet', Partial<Record<'pool' | 'base' |
     quote: '0x5990d35E71067DcAC76ED42447275c8f719ce82F',
     oracle: '0x9eDB0711f0412E98338639711c7B254a64152778',
   },
+  // Same deployer and nonces on both chains, so the addresses match mainnet.
   bscTestnet: {
-    // Filled in after `npm run deploy:bscTestnet` in /contracts.
+    pool: '0xE2933f205580692BB945B275629470CCB7efd6C8',
+    base: '0xF74779966cCEDbd703E9EBF87Ec91D475097E5B7',
+    quote: '0x5990d35E71067DcAC76ED42447275c8f719ce82F',
+    oracle: '0x9eDB0711f0412E98338639711c7B254a64152778',
   },
 };
 

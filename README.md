@@ -66,6 +66,8 @@ npm run dev                   # http://localhost:3000
 | cUSDT (demo token, 6 decimals) | [`0x5990d35E71067DcAC76ED42447275c8f719ce82F`](https://bscscan.com/address/0x5990d35E71067DcAC76ED42447275c8f719ce82F) |
 | MockPriceOracle ($700/BNB) | [`0x9eDB0711f0412E98338639711c7B254a64152778`](https://bscscan.com/address/0x9eDB0711f0412E98338639711c7B254a64152778) |
 
+The same four addresses are also live on **BSC testnet (chain 97)**: see [testnet.bscscan.com](https://testnet.bscscan.com/address/0xE2933f205580692BB945B275629470CCB7efd6C8). Switch the site between them with `NEXT_PUBLIC_NETWORK` (`bscTestnet` or `bsc`; mainnet also needs `ZAMA_API_KEY`).
+
 Deployer and oracle owner: `0xe682d0ab1f2829b7CdCe399D487d710C3B466602`. Epochs last 120 seconds.
 
 ## Deploy to BSC mainnet
