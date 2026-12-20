@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BlindBook 盲簿 · colour script</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,400;0,600;0,800;0,900;1,800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0f0f10; --s:#19191b; --t:#efece6; --m:rgba(239,236,230,.56); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--t); font-family:Epilogue,'Noto Sans SC',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  .wrap { width:min(1240px,100% - 48px); margin:auto; }
+  h1 { font-size:clamp(40px,5vw,70px); font-weight:900; letter-spacing:-.045em; line-height:.96; margin:60px 0 14px; }
+  h1 em, h2 em { font-family:'Instrument Serif',serif; font-weight:400; font-style:italic; letter-spacing:-.01em; }
+  h2 { font-size:38px; font-weight:900; letter-spacing:-.035em; margin:90px 0 10px; }
+  .sub { color:var(--m); font-size:17px; line-height:1.55; max-width:720px; }
+  .pill { display:inline-flex; border-radius:999px; padding:6px 12px; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+
+  /* rules */
+  .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:26px; }
+  .rule { background:var(--s); border-radius:24px; padding:22px; }
+  .rule .k { font-size:12px; font-weight:800; color:var(--m); letter-spacing:.08em; }
+  .rule h3 { margin:8px 0 6px; font-size:20px; letter-spacing:-.02em; }
+  .rule p { margin:0; color:var(--m); font-size:14px; line-height:1.5; }
+  .rule .us { margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,.07); color:var(--t); font-size:14px; line-height:1.5; }
+  .rule .us b { color:#ffcf5c; }
+
+  /* audit */
+  .audit { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
+  .audit div { border-radius:24px; padding:22px; background:var(--s); font-size:15px; line-height:1.55; }
+  .audit h4 { margin:0 0 8px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+  .audit ul { margin:0; padding-left:18px; color:var(--m); }
+  .audit li { margin:6px 0; } .audit li b { color:var(--t); }
+
+  /* options */
+  .opt { margin-top:28px; border-radius:34px; background:var(--o-bg); padding:30px; position:relative; overflow:hidden; }
+  .opt-head { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; }
+  .opt-head h3 { margin:0; font-size:32px; font-weight:900; letter-spacing:-.04em; color:var(--o-t); }
+  .opt-head p { margin:8px 0 0; max-width:560px; color:var(--o-m); font-size:14.5px; line-height:1.5; }
+  .roles { display:flex; gap:10px; flex-wrap:wrap; }
+  .role { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10.5px; font-weight:800; letter-spacing:.06em; color:var(--o-m); text-transform:uppercase; width:66px; text-align:center; }
+  .role i { width:44px; height:44px; border-radius:50%; outline:1px solid rgba(255,255,255,.12); }
+
+  .script { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:24px; }
+  .fr { border-radius:14px; aspect-ratio:16/10; position:relative; overflow:hidden; }
+  .fr .h { position:absolute; left:10%; top:24%; width:46%; height:8%; border-radius:9px; opacity:.55; }
+  .fr .h2 { position:absolute; left:10%; top:38%; width:32%; height:6%; border-radius:9px; opacity:.3; }
+  .fr .f { position:absolute; border-radius:50%; filter:blur(.5px); }
+  .fr .glow { position:absolute; border-radius:50%; filter:blur(18px); opacity:.75; }
+  .lab { font-size:11px; font-weight:700; color:var(--o-m); margin-top:6px; text-align:center; }
+
+  .mock { margin-top:24px; border-radius:26px; background:var(--o-hero); padding:40px 40px 36px; display:grid; grid-template-columns:1.25fr 1fr; gap:30px; align-items:center; position:relative; overflow:hidden; }
+  .mock h4 { margin:0; font-size:46px; font-weight:900; letter-spacing:-.045em; line-height:1.03; color:var(--o-t); font-family:'Noto Sans SC',Epilogue,sans-serif; }
+  .mock h4 span { color:var(--o-dim); }
+  .mock p { color:var(--o-m); font-size:14px; margin:16px 0 0; max-width:420px; }
+  .mock .cta { display:inline-flex; margin-top:22px; border-radius:999px; padding:14px 24px; background:var(--o-pay); color:var(--o-payt); font-weight:900; font-size:14px; box-shadow:0 0 0 0 transparent, 0 10px 40px -8px var(--o-pay); }
+  .mock .cta2 { display:inline-flex; margin:22px 0 0 10px; border-radius:999px; padding:14px 20px; color:var(--o-m); font-weight:700; font-size:14px; background:rgba(255,255,255,.05); }
+  .order { border-radius:22px; padding:20px; background:var(--o-card); font-family:ui-monospace,Menlo,monospace; font-size:12.5px; color:var(--o-m); line-height:2; position:relative; }
+  .order .tag { display:inline-flex; border-radius:999px; padding:4px 10px; font-family:Epilogue,sans-serif; font-weight:800; font-size:10.5px; letter-spacing:.06em; }
+  .order .bot { background:var(--o-threat); color:#111; }
+  .order .seal { background:var(--o-seal); color:#111; }
+  .order .row { display:flex; justify-content:space-between; gap:10px; }
+  .order .row b { color:var(--o-t); font-weight:600; }
+  .order .hit { color:var(--o-threat); }
+  .order .ok { color:var(--o-seal); }
+  .order .price { margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,.07); display:flex; justify-content:space-between; align-items:center; }
+  .order .price b { font-family:Epilogue,sans-serif; font-size:26px; color:var(--o-pay); letter-spacing:-.03em; }
+  .why { margin-top:18px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .why div { border-radius:16px; padding:14px 16px; background:rgba(255,255,255,.035); color:var(--o-m); font-size:13px; line-height:1.5; }
+  .why b { color:var(--o-t); }
+  .num { position:absolute; right:30px; bottom:26px; }
+
+  .src { color:var(--m); font-size:13px; line-height:1.8; margin:90px 0 60px; }
+  .src a { color:var(--t); }
+  @media (max-width:980px) { .rules, .audit, .why { grid-template-columns:1fr; } .mock { grid-template-columns:1fr; } .script { grid-template-columns:repeat(4,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill" style="background:#ffcf5c;color:#111;margin-top:56px">Research → BlindBook</span>
+  <h1>Light the one thing <em>you want seen.</em></h1>
+  <p class="sub">How Pixar uses colour to steer attention, what that means for BlindBook, and six colour scripts built on it. Each option plans colour per section, the way Pixar plans it per scene, and saves its brightest colour for one or two moments.</p>
+
+  <h2>Six rules from Pixar</h2>
+  <div class="rules">
+    <div class="rule"><span class="k">01 · COLOUR SCRIPT</span><h3>Plan colour per scene, as a story arc</h3>
+      <p>Before shooting, Pixar paints every scene as a small thumbnail so the palette follows the emotion. <i>Up</i> is bright in happy times and goes grey-brown in loss.</p>
+      <div class="us">For us: the homepage is a story. <b>Threat → hidden → fair reveal → go.</b> Each section should move the palette one step along that arc, not all look the same.</div></div>
+    <div class="rule"><span class="k">02 · SAVE THE PAYOFF COLOUR</span><h3>Hold a colour back, then spend it once</h3>
+      <p>On <i>WALL-E</i> the designer banned green from the whole film so the first plant would hit hard.</p>
+      <div class="us">For us: the brightest colour should appear <b>only on the settled price and the Launch button.</b> Right now our blue is on about 30 things, so nothing stands out.</div></div>
+    <div class="rule"><span class="k">03 · LIGHT LEADS, NOT HUE</span><h3>Brightness pulls the eye first</h3>
+      <p>Pixar's lighting director says light is there to guide the audience's eye. On <i>Coco</i> she changed how much light there was, not just its colour.</p>
+      <div class="us">For us: dim everything except the focal point. <b>One bright thing per screen</b>, the rest in mid-greys. Today every border is pure white, so all of it shouts equally.</div></div>
+    <div class="rule"><span class="k">04 · SATURATION FALLS WITH DISTANCE</span><h3>Background is greyer, subject is richer</h3>
+      <p>Pixar lighting notes: atmosphere drains colour with distance, and contrast of value and colour marks the focal point.</p>
+      <div class="us">For us: backgrounds, cards and labels <b>desaturated</b>. Full colour only on the subject: your order, the price, the button.</div></div>
+    <div class="rule"><span class="k">05 · ONE COLOUR PER CHARACTER</span><h3>Give each character its own colour</h3>
+      <p><i>Inside Out</i> gives every emotion one colour, so you know who is on screen without reading.</p>
+      <div class="us">For us there are three characters. <b>Bots</b> (threat), <b>your sealed order</b> (safe), <b>the fair price</b> (payoff). The same colour every time they appear, in the demo, the steps and the app.</div></div>
+    <div class="rule"><span class="k">06 · THE ODD ONE OUT</span><h3>The isolation effect</h3>
+      <p>UX research (von Restorff): the one item that differs gets noticed and remembered, and too many standouts cancel each other. Don't rely on colour alone either: back it up with size or shape.</p>
+      <div class="us">For us: <b>one accent button per screen</b>, larger and pill-shaped. Every other button is quiet.</div></div>
+  </div>
+
+  <h2>Where the current site <em>breaks these rules</em></h2>
+  <div class="audit">
+    <div><h4 style="color:#ff7a6b">Problems</h4><ul>
+      <li><b>Accent everywhere.</b> Blue is on every label, headline bar, card shadow and button, plus two full blue sections. With no held-back colour there's no payoff.</li>
+      <li><b>Equal contrast everywhere.</b> Pure white 2px borders on pure black on every box. The eye has no starting point, and it reads as "template".</li>
+      <li><b>Flat colour story.</b> Hero, problem, steps and quantum share one palette, so nothing marks danger turning into safety.</li>
+      <li><b>No characters.</b> Bots, your order and the price don't have fixed colours, so the demo has to be read rather than glanced at.</li>
+    </ul></div>
+    <div><h4 style="color:#7ee0a0">Fixes</h4><ul>
+      <li><b>Neutral base.</b> Soft near-black and warm grey surfaces with no borders, using soft value steps between layers.</li>
+      <li><b>One payoff colour,</b> used only on the settled price, the Launch button and the final call to action.</li>
+      <li><b>A colour script down the page:</b> hero cool and dim, problem tinted with the threat colour, sealing darkest and calmest, settlement warmest and brightest.</li>
+      <li><b>Fixed colours</b> for bots, sealed orders and the price, the same everywhere including the logo's accent.</li>
+    </ul></div>
+  </div>
+
+  <h2>Six colour scripts <em>(all dark)</em></h2>
+  <p class="sub">The strip is the homepage top to bottom, one frame per section. The dot in each frame is where the eye should land, and its glow shows how bright that moment is. Below the strip, a hero sample follows the rules: dim headline, one bright word, one bright button.</p>
+  <div id="opts"></div>
+
+  <p class="src"><b>Sources</b><br>
+    <a href="https://ideas.ted.com/how-color-helps-a-movie-tell-its-story/">TED Ideas: How color helps a movie tell its story (WALL-E "no green", colour scripts)</a> ·
+    <a href="https://www.studiobinder.com/blog/what-is-a-color-script-definition/">StudioBinder: What is a color script</a> ·
+    <a href="https://www.harvardmagazine.com/2015/06/action-camera-lights">Harvard Magazine: Danielle Feinberg on lighting at Pixar</a> ·
+    <a href="https://www.businessinsider.in/4-genius-ways-pixar-uses-lighting-to-tell-breathtaking-stories/articleshow/50114232.cms">Business Insider: How Pixar uses lighting (Coco luminance)</a> ·
+    <a href="https://www.scribd.com/document/53541658/PixarLightingLecture">Pixar lighting lecture notes (focal contrast, atmosphere)</a> ·
+    <a href="https://colorculture.org/inside-out-cinematography-analysis/">ColorCulture: Inside Out analysis</a> ·
+    <a href="https://getpocket.com/explore/item/how-pixar-uses-hyper-colors-to-hack-your-brain">How Pixar uses hyper colors</a> ·
+    <a href="https://lawsofux.com/von-restorff-effect/">Laws of UX: Von Restorff effect</a>
+  </p>
+</div>
+
+<script>
+// roles: bg, card, text, mute, dim headline, threat, seal, pay (+ text on pay)
+const OPTS = [
+  { n:'Night → Dawn', ref:'Up / Coco: the reveal is a sunrise',
+    d:'Deep indigo night all the way down. Bots glow hot red in the problem section. Sealing is the darkest, calmest stretch. The settled price and the call to action are the only warm gold on the page.',
+    bg:'#0a0c18', card:'#141829', t:'#eef0f8', m:'rgba(238,240,248,.55)', dim:'rgba(238,240,248,.42)', threat:'#ff5a4e', seal:'#7f95ff', pay:'#ffc24a', payt:'#1a1206',
+    script:[['#0d1124','#7f95ff',.5],['#1a0f18','#ff5a4e',.9],['#0b0e1c','#7f95ff',.4],['#080a14','#7f95ff',.35],['#0c1020','#7f95ff',.5],['#1d1710','#ffc24a',1],['#251b0c','#ffc24a',1]] },
+  { n:'The WALL-E rule', ref:'WALL-E: no green until the plant',
+    d:'Warm greys only, no colour anywhere, until your order is sealed. Then one acid green appears, on the sealed order, the price and the Launch button. The most striking option, and the most "designed".',
+    bg:'#121211', card:'#1c1c1a', t:'#efece4', m:'rgba(239,236,228,.52)', dim:'rgba(239,236,228,.4)', threat:'#b8b2a6', seal:'#d4ff3a', pay:'#d4ff3a', payt:'#111',
+    script:[['#141413','#efece4',.3],['#161514','#b8b2a6',.35],['#121211','#b8b2a6',.3],['#0f0f0e','#d4ff3a',.8],['#121211','#d4ff3a',.5],['#151612','#d4ff3a',1],['#171a10','#d4ff3a',1]] },
+  { n:'Deep water', ref:'Finding Nemo: deeper is darker, coral pops',
+    d:'Teal-blue that gets deeper as you scroll, like going down into the ocean, which is where things are hidden. The payoff is coral orange, the complement of teal, so it jumps out harder than any other pairing.',
+    bg:'#06141a', card:'#0d2129', t:'#e8f4f4', m:'rgba(232,244,244,.55)', dim:'rgba(232,244,244,.42)', threat:'#ffd166', seal:'#4fd1c5', pay:'#ff7a59', payt:'#1a0b06',
+    script:[['#0b2430','#4fd1c5',.5],['#0a1d26','#ffd166',.8],['#081820','#4fd1c5',.45],['#05111a','#4fd1c5',.35],['#040d14','#4fd1c5',.4],['#0d1418','#ff7a59',1],['#1a1110','#ff7a59',1]] },
+  { n:'Candlelight', ref:'Ratatouille: warm is safe, cold is danger',
+    d:'Turns the usual crypto look upside down. Warm brown-black and candle amber mean you are safe. The bots are cold steel blue, so the threat feels foreign and mechanical. Human and premium, nothing like a typical crypto site.',
+    bg:'#120c09', card:'#1e1611', t:'#f6ece0', m:'rgba(246,236,224,.55)', dim:'rgba(246,236,224,.42)', threat:'#7fa7c9', seal:'#e8a25a', pay:'#ffb347', payt:'#1d1005',
+    script:[['#18100b','#e8a25a',.5],['#0f1418','#7fa7c9',.8],['#140e0a','#e8a25a',.4],['#100b08','#e8a25a',.35],['#140e0a','#e8a25a',.45],['#22160c','#ffb347',1],['#2a1a0c','#ffb347',1]] },
+  { n:'Cobalt, rationed', ref:'Same blue, used the Pixar way',
+    d:'Keeps the BlindBook blue identity but rations it. Everything is neutral charcoal; electric cobalt appears only on sealed orders, the price and the Launch button. The bots get a muted red. The safest change from where we are today.',
+    bg:'#0d0e12', card:'#17191f', t:'#eceef4', m:'rgba(236,238,244,.52)', dim:'rgba(236,238,244,.4)', threat:'#e5675f', seal:'#5b78ff', pay:'#3d5cff', payt:'#fff',
+    script:[['#111318','#5b78ff',.45],['#181214','#e5675f',.8],['#0f1014','#5b78ff',.4],['#0c0d11','#5b78ff',.4],['#0f1116','#5b78ff',.45],['#10142a','#3d5cff',1],['#0f1638','#3d5cff',1]] },
+  { n:'Cast of three', ref:'Inside Out: every character has a colour',
+    d:'Charcoal stage with three fixed characters: bots are red, your sealed order is violet, the fair price is gold. Every section is lit by whichever character is on stage, so the page reads like a story in three colours.',
+    bg:'#111114', card:'#1b1b20', t:'#efedf4', m:'rgba(239,237,244,.55)', dim:'rgba(239,237,244,.42)', threat:'#ff5d6c', seal:'#a78bfa', pay:'#ffcf5c', payt:'#1a1405',
+    script:[['#141318','#a78bfa',.5],['#1c1216','#ff5d6c',.9],['#151320','#a78bfa',.6],['#12101c','#a78bfa',.5],['#131218','#a78bfa',.5],['#1d1a12','#ffcf5c',1],['#221d10','#ffcf5c',1]] },
+];
+const LABELS = ['Hero','Problem','Demo','Seal','Quantum','Settle','Launch'];
+document.getElementById('opts').innerHTML = OPTS.map((o, i) => `
+  <section class="opt" style="--o-bg:${o.bg};--o-card:${o.card};--o-t:${o.t};--o-m:${o.m};--o-dim:${o.dim};--o-threat:${o.threat};--o-seal:${o.seal};--o-pay:${o.pay};--o-payt:${o.payt};--o-hero:radial-gradient(120% 90% at 80% 20%, ${o.card}, ${o.bg})">
+    <div class="opt-head">
+      <div><span class="pill" style="background:${o.pay};color:${o.payt}">${String.fromCharCode(65+i)} · ${o.ref}</span>
+        <h3 style="margin-top:12px">${o.n}</h3><p>${o.d}</p></div>
+      <div class="roles">
+        ${[[o.bg,'Base'],[o.card,'Surface'],[o.threat,'Bots'],[o.seal,'Your order'],[o.pay,'Payoff']].map(([c,l])=>`<div class="role"><i style="background:${c}"></i>${l}</div>`).join('')}
+      </div>
+    </div>
+    <div class="script">${o.script.map(([bg,f,k],j)=>`
+      <div><div class="fr" style="background:${bg}">
+        <span class="h" style="background:${o.t}"></span><span class="h2" style="background:${o.t}"></span>
+        <span class="glow" style="background:${f};opacity:${k*.7};width:${30+k*40}%;height:${40+k*50}%;right:${6+j%3*4}%;bottom:${10+j%2*10}%"></span>
+        <span class="f" style="background:${f};width:${8+k*10}%;aspect-ratio:1;right:${16+j%3*4}%;bottom:${26+j%2*10}%;opacity:${.5+k*.5}"></span>
+      </div><div class="lab">${LABELS[j]}</div></div>`).join('')}
+    </div>
+    <div class="mock">
+      <div>
+        <h4><span>在暗处交易。</span><br>连量子计算机<br><span>也</span>看不见。</h4>
+        <p>你的订单在浏览器里密封。本轮结束前，没人能读出它；结算时，所有人按同一个价格成交。</p>
+        <span class="cta">启动应用 →</span><span class="cta2">看看区别</span>
+      </div>
+      <div class="order">
+        <div class="row"><span class="tag bot">机器人</span><span class="hit">看见了 · 抢跑 −$84</span></div>
+        <div class="row"><span>公开订单</span><b>买 5.00 BNB @ $712</b></div>
+        <div class="row" style="margin-top:8px"><span class="tag seal">已密封</span><span class="ok">看不见 · 安全</span></div>
+        <div class="row"><span>你的订单</span><b>0x9f3a…c41e ▒▒▒▒▒▒</b></div>
+        <div class="price"><span>本轮统一价格</span><b>$451.20</b></div>
+      </div>
+    </div>
+    <div class="why">
+      <div><b>Eye lands first on:</b> the button and the price, the only two things in the payoff colour.</div>
+      <div><b>Story:</b> ${LABELS.map((l,j)=>j===0?l:' → '+l).join('')}, with the glow rising toward the end.</div>
+      <div><b>Logo:</b> drawn in the text colour with one detail in the payoff colour, so the brand itself "holds back" its colour too.</div>
+    </div>
+  </section>`).join('');
+</script>
+</body>
+</html>
