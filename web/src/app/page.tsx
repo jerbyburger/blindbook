@@ -167,45 +167,6 @@ export default function Home() {
         ))}
       </section>
 
-      {/* --------------------------------------------------------------- comparison */}
-      <section className="section alt" id="compare">
-        <div className="wrap">
-          <Head
-            eyebrow={['方案对比', 'Compared']}
-            title={['我们的|定位。', 'Where this sits.']}
-            lead={['直观对比：不同类型的交易场所，分别向外界暴露了什么。', 'A plain look at what each kind of venue shows the world.']}
-          />
-          <div className="card rv" suppressHydrationWarning style={{ padding: 8, overflowX: 'auto' }}>
-            <table className="cmp">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th><L zh="公开 DEX" en="Public DEX" /></th>
-                  <th><L zh="提交-揭示拍卖" en="Commit–reveal auction" /></th>
-                  <th><L zh="盲簿" en="BlindBook" /></th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  [['本轮进行中的订单', 'Order while the round is open'], ['完全公开', 'Fully public', 'bad'], ['揭示前隐藏', 'Hidden until reveal', ''], ['抗量子密封', 'Sealed, post-quantum']],
-                  [['揭示', 'Reveal step'], ['无', 'None', ''], ['交易者必须回来揭示', 'Traders must come back', 'bad'], ['自动完成，也可自行揭示', 'Automatic, or do it yourself']],
-                  [['抢跑 / 三明治攻击', 'Front-running / sandwich'], ['常见', 'Common', 'bad'], ['较难', 'Harder', ''], ['本轮内无从读取', 'Nothing to read in time']],
-                  [['成交价格', 'Execution price'], ['随你的单量变动', 'Moves with your size', ''], ['清算价', 'Clearing price', ''], ['Chainlink 价格', 'Chainlink price']],
-                  [['抗量子方案', 'Quantum story'], ['无', 'None', ''], ['取决于方案', 'Depends on scheme', ''], ['ML-KEM-768（FIPS 203）', 'ML-KEM-768 (FIPS 203)']],
-                ].map(([row, a, b, us]) => (
-                  <tr key={row[1]}>
-                    <td><L zh={row[0]} en={row[1]} /></td>
-                    <td className={a[2]}><L zh={a[0]} en={a[1]} /></td>
-                    <td className={b[2]}><L zh={b[0]} en={b[1]} /></td>
-                    <td className="us"><L zh={us[0]} en={us[1]} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
       {/* ---------------------------------------------------------------------- cta */}
       <section className="cta">
         <div className="cta-bg" aria-hidden />

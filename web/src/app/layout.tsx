@@ -55,7 +55,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   <li><Link href="/#problem"><L zh="问题所在" en="The problem" /></Link></li>
                   <li><Link href="/#how"><L zh="工作原理" en="How it works" /></Link></li>
                   <li><Link href="/#quantum"><L zh="抗量子安全" en="Quantum safety" /></Link></li>
-                  <li><Link href="/#compare"><L zh="方案对比" en="Compare" /></Link></li>
                 </ul>
               </div>
               <div>

@@ -15,7 +15,6 @@ export default function Nav() {
           <Link href="/#problem"><Roll zh="问题" en="Problem" /></Link>
           <Link href="/#how"><Roll zh="工作原理" en="How it works" /></Link>
           <Link href="/#quantum"><Roll zh="抗量子" en="Quantum" /></Link>
-          <Link href="/#compare"><Roll zh="对比" en="Compare" /></Link>
         </nav>
         <div className="nav-right">
           <Link href="/trade" className="btn">
