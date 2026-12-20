@@ -25,10 +25,19 @@ export const metadata: Metadata = {
     'BlindBook 盲簿：BNB Chain 上的密封批量订单簿，订单在浏览器里用抗量子的 ML-KEM-768 加密，按 Chainlink 价格统一成交。BlindBook: the order book no one can see. Sealed-batch trading on BNB Chain with post-quantum ML-KEM-768 orders and Chainlink pricing.',
 };
 
+/**
+ * Netlify inserts an advert comment ("This site is hosted on Netlify...") into <head>. React hydrates <head> too, finds
+ * a node it did not render and throws error 418, re-rendering the page on the client. This runs while the page is still
+ * being parsed, before React starts, and removes that comment and the blank text it leaves (React's own <head> has no
+ * text nodes).
+ */
+const HOST_CLEANUP = `try{for(var n=document.head.firstChild;n;){var x=n.nextSibling;if((n.nodeType===8&&/Netlify/.test(n.nodeValue))||(n.nodeType===3&&!n.nodeValue.trim()))n.remove();n=x}}catch(e){}`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN" data-lang="zh" className={`${sans.variable} ${serif.variable} ${mono.variable} ${cjk.variable} ${cjkSerif.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: HOST_CLEANUP }} />
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} />
       </head>
       <body>
