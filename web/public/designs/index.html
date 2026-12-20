@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BlindBook · 8 designs</title>
+<style>
+  body { margin: 0; background: #02030a; color: #eef1fa; font: 15px/1.5 'Inter Tight', system-ui, sans-serif; }
+  header { padding: 28px 32px 8px; } h1 { margin: 0; font-size: 26px; } p { color: #7f88a6; margin: 6px 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; padding: 22px 32px 50px; }
+  figure { margin: 0; }
+  .view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
+  iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  figcaption { display: flex; justify-content: space-between; margin-top: 10px; }
+  figcaption a { color: #9fb0ff; }
+</style>
+</head>
+<body>
+<header><h1>BlindBook 盲簿 · 8 designs</h1><p>Same content, eight looks. Click a name to open it full size.</p></header>
+<div class="grid" id="g"></div>
+<script>
+  const names = ['Obsidian Glass', 'Blueprint', 'Sealed Ledger', 'Neon Edge', 'Brutalist', 'Lattice', 'Aurora Depth', 'Terminal Vault'];
+  const g = document.getElementById('g');
+  names.forEach((n, i) => {
+    g.insertAdjacentHTML('beforeend', `<figure><div class="view"><iframe src="preview.html?d=${i + 1}" loading="lazy" title="${n}"></iframe></div><figcaption><b>${i + 1} · ${n}</b><a href="preview.html?d=${i + 1}" target="_blank">open →</a></figcaption></figure>`);
+  });
+  const fit = () => document.querySelectorAll('.view').forEach((v) => (v.querySelector('iframe').style.transform = `scale(${v.clientWidth / 1440})`));
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

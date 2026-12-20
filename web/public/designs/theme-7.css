@@ -1,0 +1,12 @@
+/* 7 · Aurora Depth: layered blue aurora, borderless cards lit from inside, big soft radii. */
+body { --bg: #02040c; --radius: 28px; }
+.bg-a { display: block !important; filter: blur(40px); background: radial-gradient(35% 30% at 20% 20%, rgba(43,75,255,.55), transparent 70%), radial-gradient(30% 35% at 85% 35%, rgba(80,60,255,.4), transparent 70%), radial-gradient(40% 30% at 50% 100%, rgba(30,90,255,.35), transparent 70%); animation: drift 16s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate3d(-4%, 3%, 0) scale(1.08); } }
+.frame { border: 0; border-radius: 28px; background: radial-gradient(120% 90% at 0% 0%, rgba(43,75,255,.26), rgba(10,14,32,.75) 60%); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.04), 0 40px 90px -40px rgba(43,75,255,.6); backdrop-filter: blur(24px); }
+.btn { padding: 15px 28px; background: linear-gradient(180deg, #4d68ff, #2b4bff); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 18px 40px -12px rgba(43,75,255,.9); }
+.hero h1 { font-weight: 700; letter-spacing: -.04em; }
+.card .num { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(43,75,255,.25); color: #fff; }
+.hero { grid-template-columns: 1fr; text-align: center; justify-items: center; padding-top: 80px; }
+.hero .row { justify-content: center; } .lead { margin-inline: auto; }
+.hero-card { width: min(640px, 100%); text-align: left; margin-top: 10px; }
+.hero h1 .accent { background: linear-gradient(180deg, #fff, #8ea2ff); -webkit-background-clip: text; background-clip: text; color: transparent; }

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BlindBook 盲簿 · design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="base.css" />
+<link id="theme" rel="stylesheet" />
+<script>
+  const d = Math.min(8, Math.max(1, Number(new URLSearchParams(location.search).get('d')) || 1));
+  document.getElementById('theme').href = `theme-${d}.css`;
+  document.documentElement.dataset.d = d;
+</script>
+</head>
+<body>
+<div class="bg"><i class="bg-a"></i><i class="bg-b"></i><i class="bg-grid"></i><i class="bg-scan"></i></div>
+
+<header class="nav">
+  <a class="logo" href="#"><span class="logo-mark"></span>BlindBook <em>盲簿</em></a>
+  <nav class="links"><a>问题</a><a>工作原理</a><a>抗量子</a><a>对比</a></nav>
+  <div class="nav-right">
+    <a class="btn">启动应用</a>
+    <span class="lang"><b>中文</b><i>EN</i></span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">密封批量订单簿 · BNB Chain · 抗量子加密</span>
+    <h1>在暗处交易。<br /><span class="accent">连量子计算机也看不见。</span></h1>
+    <p class="en">Trade in the dark. Even from tomorrow’s computers.</p>
+    <p class="lead">你的买卖方向、数量和限价在浏览器里用 ML-KEM-768 密封。本轮结束前，没人能读出它们，也就没人能抢在你前面。</p>
+    <div class="row">
+      <a class="btn">启动应用 →</a>
+      <a class="btn ghost">看看区别</a>
+    </div>
+  </div>
+  <div class="hero-card frame">
+    <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+    <div class="stamp">盲<br />簿</div>
+    <div class="label">验证者看到的内容 · What the chain sees</div>
+    <pre class="cipher">fingerprint  0x9f3a…c41e
+sealed       0x7b1d04e2a9c3f58e1b6d…
+             0x2c88f1a07de4b39c50aa…
+size         1298 B · ML-KEM-768</pre>
+    <div class="meter"><span>本轮剩余</span><b>01:42</b></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="sec-head">
+    <span class="eyebrow">工作原理 · How it works</span>
+    <h2>四个步骤，<span class="accent">无单可抢。</span></h2>
+  </div>
+  <div class="cards">
+    <article class="card frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+      <span class="num">01</span><h3>存入资产</h3><p>把 bBNB 或 bUSD 存入资金池。下单不锁定资金，随时可取。</p><span class="en">Deposit, withdraw any time</span></article>
+    <article class="card frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+      <span class="num">02</span><h3>浏览器内密封</h3><p>订单用 NIST 后量子标准 ML-KEM-768 加密，链上只留指纹。</p><span class="en">Seal your order in the browser</span></article>
+    <article class="card frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+      <span class="num">03</span><h3>统一价格</h3><p>两分钟后按 Chainlink 价格统一成交，篡改的订单会被拒绝。</p><span class="en">One fair price per round</span></article>
+    <article class="card frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+      <span class="num">04</span><h3>结算到账</h3><p>余额即时更新。结算服务宕机时，你也能自己公开订单。</p><span class="en">Settle, with a fallback</span></article>
+  </div>
+</section>
+
+<section class="section stats-wrap">
+  <div class="stats frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+    <div><b>10<small>/10</small></b><span>合约测试通过</span></div>
+    <div><b>120<small>s</small></b><span>每轮时长</span></div>
+    <div><b>32</b><span>每轮最多订单</span></div>
+    <div><b>1088<small>B</small></b><span>ML-KEM-768 密文</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="sec-head">
+    <span class="eyebrow">方案对比 · Compared</span>
+    <h2>我们的<span class="accent">定位。</span></h2>
+  </div>
+  <div class="table frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+    <div class="tr th"><span></span><span>公开 DEX</span><span>提交-揭示</span><span class="us">盲簿</span></div>
+    <div class="tr"><span>本轮进行中的订单</span><span class="bad">完全公开</span><span>揭示前隐藏</span><span class="us">抗量子密封</span></div>
+    <div class="tr"><span>抢跑 / 夹击</span><span class="bad">常见</span><span>较难</span><span class="us">无从读取</span></div>
+    <div class="tr"><span>成交价格</span><span>随单量变动</span><span>清算价</span><span class="us">Chainlink 价格</span></div>
+  </div>
+</section>
+
+<section class="cta frame"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+  <h2>下一笔订单，<span class="accent">没人看得见。</span></h2>
+  <a class="btn">启动应用 →</a>
+</section>
+
+<footer class="foot">
+  <span>© 2026 BlindBook 盲簿 · BNB Chain 隐私黑客松参赛作品</span>
+  <span class="mono">ML-KEM-768 · Chainlink · BNB Smart Chain</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* 6 · Lattice: hex lattice background (a nod to lattice cryptography), chamfered corners, cut-edge borders. */
+body { --bg: #040817; --line: rgba(120,145,255,.2); }
+.bg-grid { display: block !important; opacity: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0 L56 16 L56 49 L28 65 L0 49 L0 16 Z M28 65 L28 98' fill='none' stroke='%232b4bff' stroke-opacity='.55' stroke-width='1'/%3E%3C/svg%3E"); background-size: 56px 98px; mask-image: radial-gradient(80% 70% at 60% 30%, #000, transparent); }
+.frame { --cut: 22px; border-radius: 0; background: linear-gradient(160deg, rgba(43,75,255,.22), rgba(8,12,30,.92) 45%); clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); position: relative; }
+.frame::before { content: ''; position: absolute; inset: 0; padding: 1px; background: linear-gradient(160deg, #8ea2ff, rgba(43,75,255,.15) 50%, #2b4bff); clip-path: inherit; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.btn { border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.lang, .lang b, .lang i { border-radius: 0; }
+.logo-mark { border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.hero h1 .accent { background: linear-gradient(120deg, #b8c4ff, #2b4bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-card { transform: translateY(18px); }

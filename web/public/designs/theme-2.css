@@ -1,0 +1,16 @@
+/* 2 · Blueprint: deep navy drafting grid, square frames with crosshair corner brackets, technical mono labels. */
+body { --bg: #050a1c; --line: rgba(120,145,255,.18); --radius: 0; --display: 'Space Grotesk', 'Noto Sans SC', sans-serif; }
+.bg-grid { display: block !important; background-image: linear-gradient(rgba(120,145,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(120,145,255,.07) 1px, transparent 1px), linear-gradient(rgba(120,145,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(120,145,255,.035) 1px, transparent 1px); background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+.frame { border: 1px solid var(--line); background: rgba(5,10,28,.85); }
+.c { display: block !important; border: 2px solid var(--blue-2); width: 18px; height: 18px; }
+.tl { border-right: 0 !important; border-bottom: 0 !important; } .tr { border-left: 0 !important; border-bottom: 0 !important; }
+.bl { border-right: 0 !important; border-top: 0 !important; } .br { border-left: 0 !important; border-top: 0 !important; }
+.btn { border-radius: 0; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.btn.ghost { border-color: var(--blue-2); }
+.lang, .lang b, .lang i { border-radius: 0; }
+.logo-mark { border-radius: 0; background: transparent; border: 2px solid var(--blue); box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 11px var(--blue); }
+.card .num::before { content: 'FIG. '; }
+.cta { background: rgba(43,75,255,.12); }
+.hero h1 { font-weight: 500; letter-spacing: -.045em; }
+.hero-copy { border-left: 1px solid var(--line); padding-left: 28px; position: relative; }
+.hero-copy::before { content: 'A-01 / 盲簿 / REV 2'; position: absolute; left: -1px; top: -34px; font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: .1em; border-left: 1px solid var(--blue-2); padding-left: 10px; }

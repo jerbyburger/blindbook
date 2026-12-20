@@ -1,0 +1,13 @@
+/* 1 · Obsidian Glass: near-black, frosted cards with a 1px blue-to-clear gradient border and soft glow. */
+body { --bg: #03050b; --card: rgba(20, 28, 60, .35); }
+.bg-a { display: block !important; background: radial-gradient(60% 50% at 80% 10%, rgba(43,75,255,.28), transparent 70%), radial-gradient(40% 40% at 0% 80%, rgba(43,75,255,.14), transparent 70%); }
+.frame, .nav .lang { border-radius: 20px; }
+.frame {
+  background: linear-gradient(var(--card), var(--card)) padding-box,
+              linear-gradient(140deg, rgba(120,145,255,.75), rgba(255,255,255,.06) 40%, rgba(43,75,255,.35)) border-box;
+  border: 1px solid transparent;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 80px -30px rgba(43,75,255,.45), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.btn { box-shadow: 0 10px 40px -8px rgba(43,75,255,.8); }
+.cta { background: linear-gradient(120deg, rgba(43,75,255,.35), rgba(10,14,30,.6)) padding-box, linear-gradient(120deg, #7f95ff, rgba(255,255,255,.05)) border-box; }

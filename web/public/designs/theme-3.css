@@ -1,0 +1,15 @@
+/* 3 · Sealed Ledger: ink-black, serif Chinese display, double-rule borders and a blue seal stamp (印章). */
+body { --bg: #05060a; --display: 'Noto Serif SC', serif; --line: rgba(159,176,255,.22); --blue-2: #8ea2ff; }
+.bg-a { display: block !important; background: radial-gradient(50% 40% at 85% 15%, rgba(43,75,255,.18), transparent 70%); }
+.frame { border: 3px double rgba(159,176,255,.4); border-radius: 2px; background: rgba(10,12,22,.9); outline: 1px solid rgba(159,176,255,.08); outline-offset: 6px; }
+.hero h1 { font-weight: 900; letter-spacing: -.01em; }
+.sec-head h2, .cta h2, .card h3 { font-weight: 900; letter-spacing: 0; }
+.stamp { display: grid !important; place-items: center; position: absolute; top: -26px; right: -18px; width: 86px; height: 86px; border: 3px solid var(--blue); color: var(--blue); font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 26px; line-height: 1.05; text-align: center; border-radius: 8px; transform: rotate(8deg); background: rgba(5,6,10,.85); box-shadow: inset 0 0 0 3px rgba(5,6,10,.85), inset 0 0 0 5px var(--blue); }
+.btn { border-radius: 2px; font-family: 'Noto Serif SC', serif; }
+.logo-mark { border-radius: 4px; transform: rotate(8deg); }
+.card .num { font-family: 'Noto Serif SC', serif; font-size: 34px; color: var(--blue); line-height: 1; }
+.tr { border-top: 1px solid var(--line); }
+.hero { grid-template-columns: 1fr; text-align: center; justify-items: center; padding-top: 70px; }
+.hero .row { justify-content: center; } .lead { margin-inline: auto; }
+.hero-card { width: min(620px, 100%); text-align: left; }
+.hero h1 { font-size: clamp(52px, 7vw, 96px); }

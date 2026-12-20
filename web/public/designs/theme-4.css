@@ -1,0 +1,16 @@
+/* 4 · Neon Edge: black, rotating conic-gradient borders that glow blue. */
+@property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+body { --bg: #020309; }
+.frame {
+  border: 1.5px solid transparent; border-radius: 18px;
+  background: linear-gradient(#060914, #060914) padding-box,
+              conic-gradient(from var(--a), transparent 0 55%, var(--blue) 70%, #c9d3ff 78%, var(--blue) 86%, transparent 95%) border-box;
+  animation: spin 6s linear infinite;
+  box-shadow: 0 0 60px -20px rgba(43,75,255,.55);
+}
+.card:nth-child(2) { animation-delay: -1.5s; } .card:nth-child(3) { animation-delay: -3s; } .card:nth-child(4) { animation-delay: -4.5s; }
+@keyframes spin { to { --a: 360deg; } }
+.accent, .cipher { text-shadow: 0 0 24px rgba(43,75,255,.8); }
+.btn { box-shadow: 0 0 0 1px rgba(201,211,255,.4), 0 0 30px rgba(43,75,255,.9); }
+.logo-mark { box-shadow: 0 0 20px var(--blue); }
+.hero h1 .accent { background: linear-gradient(90deg, #6f86ff, #e4e9ff 45%, #2b4bff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 22px rgba(43,75,255,.7)); }
