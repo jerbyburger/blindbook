@@ -1,24 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createPublicClient,
   createWalletClient,
   custom,
+  formatUnits,
+  hexToBytes,
   http,
   parseUnits,
-  formatUnits,
   type Address,
   type Hex,
   type WalletClient,
 } from 'viem';
 
-import { PHASES, oracleAbi, poolAbi, tokenAbi } from '@/lib/abi';
+import { PHASE, poolAbi, tokenAbi } from '@/lib/abi';
+import { PRICE_DECIMALS, TOKEN_DECIMALS, chain, chainIdHex, contracts, isDeployed } from '@/lib/config';
 import { useT } from '@/lib/i18n';
-import { BASE_DECIMALS, QUOTE_DECIMALS, SETTLE_CHUNK, chain, chainIdHex, contracts, isDeployed } from '@/lib/config';
-import { decryptMine, encrypt } from '@/lib/fhe';
-
-import SelfTest from './SelfTest';
+import { orderCommitment, randomSalt, sealOrder, type PlainOrder } from '@/lib/seal';
 
 type Eip1193 = { request: (args: { method: string; params?: unknown[] }) => Promise<unknown> };
 declare global {
@@ -27,63 +26,172 @@ declare global {
   }
 }
 
-type EpochView = { id: bigint; endTime: number; price: bigint; phase: number; orders: bigint; mine: boolean };
+type EpochView = {
+  id: bigint;
+  endTime: number;
+  revealDeadline: number;
+  price: bigint; // snapshot once closed, else live Chainlink price
+  phase: number;
+  orders: number;
+  live: number;
+  revealed: number;
+  myIndex?: bigint;
+  myRevealed?: boolean;
+};
 
-// $ per BNB -> cUSDT units per cBNB unit: (usd * 1e6) / 1e3
-const usdPerBnbToUnits = (usd: string) => parseUnits(usd || '0', QUOTE_DECIMALS - BASE_DECIMALS);
-const unitsToUsdPerBnb = (u: bigint) => formatUnits(u, QUOTE_DECIMALS - BASE_DECIMALS);
+type Account = { poolBase: bigint; poolQuote: bigint; walletBase: bigint; walletQuote: bigint; lastFill?: string };
 
-const PHASES_ZH = ['开放中', '撮合中（第 1 轮）', '成交中（第 2 轮）', '已结算'];
+// The order and its salt stay in this browser, so the trader can reveal it themselves if the
+// settlement service is down.
+type SavedOrder = { epoch: string; isBuy: boolean; size: string; limitPrice: string; salt: Hex };
+const saveKey = (a: Address) => `blindbook-orders-${chain.id}-${a.toLowerCase()}`;
+const loadSaved = (a: Address): SavedOrder[] => {
+  try {
+    return JSON.parse(localStorage.getItem(saveKey(a)) || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const fmt = (v: bigint, d = TOKEN_DECIMALS, max = 4) => {
+  const [i, f = ''] = formatUnits(v, d).split('.');
+  return f ? `${i}.${f.slice(0, max).replace(/0+$/, '') || '0'}` : i;
+};
+const usd = (p: bigint) => Number(formatUnits(p, PRICE_DECIMALS)).toFixed(2);
 
 export default function Trade() {
   const t = useT();
-  const publicClient = useMemo(() => createPublicClient({ chain: chain, transport: http() }), []);
+  const publicClient = useMemo(() => createPublicClient({ chain, transport: http() }), []);
   const [wallet, setWallet] = useState<WalletClient>();
   const [account, setAccount] = useState<Address>();
   const [epoch, setEpoch] = useState<EpochView>();
+  const [acct, setAcct] = useState<Account>();
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<string[]>([]);
-  const [bal, setBal] = useState<{ base: bigint; quote: bigint; fill?: bigint }>();
+  const sealKey = useRef<Uint8Array | null>(null);
+  const lastPoke = useRef(0);
 
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
   const [size, setSize] = useState('0.05');
-  const [limit, setLimit] = useState('720');
+  const [limit, setLimit] = useState('');
   const [depAsset, setDepAsset] = useState<'base' | 'quote'>('quote');
-  const [depAmt, setDepAmt] = useState('50');
+  const [depAmt, setDepAmt] = useState('100');
 
   const say = (m: string) => setLog((l) => [`${new Date().toLocaleTimeString()}  ${m}`, ...l].slice(0, 60));
 
   useEffect(() => {
     const tick = () => setNow(Math.floor(Date.now() / 1000));
-    tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
   }, []);
 
   const refresh = useCallback(async () => {
     if (!isDeployed) return;
     const pool = contracts.pool!;
     const id = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'currentEpoch' });
-    const [e, orders, mid] = await Promise.all([
+    const [e, orders, live] = await Promise.all([
       publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'epochs', args: [id] }),
       publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'orderCount', args: [id] }),
-      publicClient.readContract({ address: contracts.oracle!, abi: oracleAbi, functionName: 'midPrice' }),
+      publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'currentPrice' }).catch(() => 0n),
     ]);
-    const mine = account
-      ? await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'hasOrder', args: [id, account] })
-      : false;
-    setEpoch({ id, endTime: Number(e[0]), price: e[1] || mid, phase: e[2], orders, mine });
-  }, [publicClient, account]);
+    const view: EpochView = {
+      id,
+      endTime: Number(e[0]),
+      revealDeadline: Number(e[1]),
+      price: e[2] || live,
+      phase: e[3],
+      orders: Number(orders),
+      live: e[4],
+      revealed: e[5],
+    };
+    if (account) {
+      const plusOne = await publicClient.readContract({
+        address: pool,
+        abi: poolAbi,
+        functionName: 'orderIndexPlusOne',
+        args: [id, account],
+      });
+      if (plusOne > 0n) {
+        view.myIndex = plusOne - 1n;
+        const o = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'orderAt', args: [id, plusOne - 1n] });
+        view.myRevealed = o.revealed;
+      }
+      const [poolBase, poolQuote, walletBase, walletQuote] = await Promise.all([
+        publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'baseBalance', args: [account] }),
+        publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'quoteBalance', args: [account] }),
+        publicClient.readContract({ address: contracts.base!, abi: tokenAbi, functionName: 'balanceOf', args: [account] }),
+        publicClient.readContract({ address: contracts.quote!, abi: tokenAbi, functionName: 'balanceOf', args: [account] }),
+      ]);
+      let lastFill: string | undefined;
+      const saved = loadSaved(account).filter((s) => BigInt(s.epoch) < id);
+      const last = saved[saved.length - 1];
+      if (last) {
+        const p1 = await publicClient.readContract({
+          address: pool,
+          abi: poolAbi,
+          functionName: 'orderIndexPlusOne',
+          args: [BigInt(last.epoch), account],
+        });
+        if (p1 > 0n) {
+          const o = await publicClient.readContract({
+            address: pool,
+            abi: poolAbi,
+            functionName: 'orderAt',
+            args: [BigInt(last.epoch), p1 - 1n],
+          });
+          lastFill = `#${last.epoch}: ${last.isBuy ? t('买入', 'bought') : t('卖出', 'sold')} ${fmt(o.filled)} / ${fmt(BigInt(last.size))} BNB`;
+        }
+      }
+      setAcct({ poolBase, poolQuote, walletBase, walletQuote, lastFill });
+    }
+    setEpoch(view);
+  }, [publicClient, account, t]);
 
   useEffect(() => {
-    refresh().catch((err) => say(`read failed: ${String(err).slice(0, 120)}`));
-    const t = setInterval(() => refresh().catch(() => {}), 8000);
-    return () => clearInterval(t);
+    const first = setTimeout(() => refresh().catch((err) => say(`read failed: ${String(err).slice(0, 120)}`)), 0);
+    const timer = setInterval(() => refresh().catch(() => {}), 5000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
   }, [refresh]);
 
+  // Ask the settlement service to move the round along when it needs it (also runs every minute on its own).
+  const poke = useCallback(
+    async (manual = false) => {
+      if (!manual && Date.now() - lastPoke.current < 15_000) return;
+      lastPoke.current = Date.now();
+      try {
+        const res = await fetch('/api/keeper', { method: 'POST' });
+        const j = (await res.json()) as { did?: string[]; note?: string; error?: string };
+        if (j.did?.length) {
+          say(t(`结算服务：${j.did.map((d) => d.split(' ')[0]).join('、')}`, `settlement: ${j.did.map((d) => d.split(' ')[0]).join(', ')}`));
+        } else if (manual) {
+          say(t(`结算服务：${j.note ?? j.error ?? '无事可做'}`, `settlement: ${j.note ?? j.error ?? 'nothing to do'}`));
+        }
+        await refresh();
+      } catch (err) {
+        if (manual) say(`settlement: ${String(err).slice(0, 120)}`);
+      }
+    },
+    [refresh, t],
+  );
+
+  const needsKeeper =
+    !!epoch && ((epoch.phase === PHASE.Open && epoch.live > 0 && now >= epoch.endTime) || epoch.phase === PHASE.Reveal);
+  useEffect(() => {
+    if (!needsKeeper) return;
+    const first = setTimeout(() => void poke(), 0);
+    return () => clearTimeout(first);
+  }, [needsKeeper, now, poke]);
+
   async function connect() {
-    if (!window.ethereum) return say('No browser wallet found. Install MetaMask or Rabby.');
+    if (!window.ethereum) return say(t('未找到浏览器钱包。请安装 MetaMask 或 Rabby。', 'No browser wallet found. Install MetaMask or Rabby.'));
     const [addr] = (await window.ethereum.request({ method: 'eth_requestAccounts' })) as Address[];
     try {
       await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] });
@@ -101,7 +209,7 @@ export default function Trade() {
         ],
       });
     }
-    setWallet(createWalletClient({ account: addr, chain: chain, transport: custom(window.ethereum) }));
+    setWallet(createWalletClient({ account: addr, chain, transport: custom(window.ethereum) }));
     setAccount(addr);
     say(t(`已连接 ${addr}`, `connected ${addr}`));
   }
@@ -118,169 +226,123 @@ export default function Trade() {
       say(t(`${label}：完成`, `${label}: done`));
       await refresh();
     } catch (err) {
-      say(t(`${label} 失败：${(err as Error).message.split('\n')[0]}`, `${label} failed: ${(err as Error).message.split('\n')[0]}`));
+      const msg = (err as Error).message.split('\n')[0];
+      say(t(`${label} 失败：${msg}`, `${label} failed: ${msg}`));
     } finally {
       setBusy(false);
     }
   }
 
   const w = () => {
-    if (!wallet || !account) throw new Error('connect a wallet first');
+    if (!wallet || !account) throw new Error(t('请先连接钱包', 'connect a wallet first'));
     return { wallet, account };
   };
 
-  const faucet = (which: 'base' | 'quote') =>
-    run(`${t('领取', 'faucet')} ${which === 'base' ? 'cBNB' : 'cUSDT'}`, async () => {
-      const { wallet, account } = w();
-      return wallet.writeContract({
-        address: contracts[which]!,
-        abi: tokenAbi,
-        functionName: 'faucet',
-        account,
-        chain: chain,
-      });
-    });
+  const write = (args: Omit<Parameters<WalletClient['writeContract']>[0], 'account' | 'chain'>) => {
+    const { wallet, account } = w();
+    return wallet.writeContract({ ...args, account, chain } as Parameters<WalletClient['writeContract']>[0]);
+  };
 
-  const enable = () =>
-    run(t('授权资金池划转存款', 'allow pool to pull deposits'), async () => {
-      const { wallet, account } = w();
-      for (const which of ['base', 'quote'] as const) {
-        const ok = await publicClient.readContract({
-          address: contracts[which]!,
-          abi: tokenAbi,
-          functionName: 'isOperator',
-          args: [account, contracts.pool!],
-        });
-        if (ok) continue;
-        const h = await wallet.writeContract({
-          address: contracts[which]!,
-          abi: tokenAbi,
-          functionName: 'setOperator',
-          args: [contracts.pool!, true],
-          account,
-          chain: chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: h });
-      }
-    });
+  const faucet = (which: 'base' | 'quote') =>
+    run(`${t('领取', 'faucet')} ${which === 'base' ? 'bBNB' : 'bUSD'}`, () =>
+      write({ address: contracts[which]!, abi: tokenAbi, functionName: 'faucet' }),
+    );
 
   const moveFunds = (kind: 'deposit' | 'withdraw') =>
-    run(`${kind === 'deposit' ? t('存入', 'deposit') : t('提取', 'withdraw')} ${depAmt} ${depAsset === 'base' ? 'BNB' : 'USDT'} ${t('（金额已加密）', '(amount encrypted)')}`, async () => {
-      const { wallet, account } = w();
+    run(`${kind === 'deposit' ? t('存入', 'deposit') : t('提取', 'withdraw')} ${depAmt} ${depAsset === 'base' ? 'bBNB' : 'bUSD'}`, async () => {
+      const { account } = w();
       const isBase = depAsset === 'base';
-      const amount = parseUnits(depAmt, isBase ? BASE_DECIMALS : QUOTE_DECIMALS);
-      const { handles, inputProof } = await encrypt(publicClient, contracts.pool!, account, [
-        { type: 'euint64', value: amount },
-      ]);
-      return wallet.writeContract({
-        address: contracts.pool!,
-        abi: poolAbi,
-        functionName: kind,
-        args: [isBase, handles[0], inputProof],
-        account,
-        chain: chain,
-      });
+      const amount = parseUnits(depAmt, TOKEN_DECIMALS);
+      if (kind === 'deposit') {
+        const token = contracts[depAsset]!;
+        const allowance = await publicClient.readContract({
+          address: token,
+          abi: tokenAbi,
+          functionName: 'allowance',
+          args: [account, contracts.pool!],
+        });
+        if (allowance < amount) {
+          say(t('先授权资金池使用该代币…', 'approving the pool to pull this token first…'));
+          const h = await write({ address: token, abi: tokenAbi, functionName: 'approve', args: [contracts.pool!, amount] });
+          await publicClient.waitForTransactionReceipt({ hash: h });
+        }
+      }
+      return write({ address: contracts.pool!, abi: poolAbi, functionName: kind, args: [isBase, amount] });
     });
 
   const place = () =>
     run(t('提交密封订单', 'place sealed order'), async () => {
-      const { wallet, account } = w();
-      const { handles, inputProof } = await encrypt(publicClient, contracts.pool!, account, [
-        { type: 'ebool', value: side === 'buy' },
-        { type: 'euint64', value: parseUnits(size, BASE_DECIMALS) },
-        { type: 'euint64', value: usdPerBnbToUnits(limit) },
-      ]);
-      say(t('密文句柄：', 'ciphertext handles: ') + `${handles.map((h) => h.slice(0, 12) + '…').join(', ')}`);
-      return wallet.writeContract({
+      const { account } = w();
+      if (!sealKey.current) {
+        const k = await publicClient.readContract({ address: contracts.pool!, abi: poolAbi, functionName: 'sealKey' });
+        sealKey.current = hexToBytes(k);
+      }
+      const order: PlainOrder = {
+        isBuy: side === 'buy',
+        size: parseUnits(size, TOKEN_DECIMALS),
+        limitPrice: parseUnits(limit || usd(epoch?.price ?? 0n), PRICE_DECIMALS),
+        salt: randomSalt(),
+      };
+      const commitment = orderCommitment(account, order);
+      const sealed = await sealOrder(sealKey.current, account, order);
+      say(t(`已用 ML-KEM-768 密封（${(sealed.length - 2) / 2} 字节），指纹 ${commitment.slice(0, 12)}…`, `sealed with ML-KEM-768 (${(sealed.length - 2) / 2} bytes), fingerprint ${commitment.slice(0, 12)}…`));
+      const hash = await write({ address: contracts.pool!, abi: poolAbi, functionName: 'placeOrder', args: [commitment, sealed] });
+      const receipt = await publicClient.waitForTransactionReceipt({ hash });
+      if (receipt.status === 'success') {
+        const id = await publicClient.readContract({ address: contracts.pool!, abi: poolAbi, functionName: 'currentEpoch' });
+        const saved = loadSaved(account).slice(-20);
+        saved.push({ epoch: id.toString(), isBuy: order.isBuy, size: order.size.toString(), limitPrice: order.limitPrice.toString(), salt: order.salt });
+        localStorage.setItem(saveKey(account), JSON.stringify(saved));
+      }
+      return hash;
+    });
+
+  const cancel = () =>
+    run(t('撤销订单', 'cancel order'), () => write({ address: contracts.pool!, abi: poolAbi, functionName: 'cancelOrder' }));
+
+  const selfReveal = () =>
+    run(t('自行公开我的订单', 'reveal my order myself'), async () => {
+      const { account } = w();
+      if (!epoch || epoch.myIndex === undefined) throw new Error('no order');
+      const s = loadSaved(account).find((o) => o.epoch === epoch.id.toString());
+      if (!s) throw new Error(t('此浏览器中没有该订单的记录', 'this browser has no record of that order'));
+      return write({
         address: contracts.pool!,
         abi: poolAbi,
-        functionName: 'placeOrder',
-        args: [handles[0], handles[1], handles[2], inputProof],
-        account,
-        chain: chain,
+        functionName: 'reveal',
+        args: [epoch.id, [epoch.myIndex], [s.isBuy], [BigInt(s.size)], [BigInt(s.limitPrice)], [s.salt]],
       });
-    });
-
-  const settle = () =>
-    run(t('结算周期', 'settle epoch'), async () => {
-      const { wallet, account } = w();
-      const pool = contracts.pool!;
-      const id = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'currentEpoch' });
-      let e = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'epochs', args: [id] });
-      if (e[2] === 0) {
-        const h = await wallet.writeContract({ address: pool, abi: poolAbi, functionName: 'close', account, chain: chain });
-        await publicClient.waitForTransactionReceipt({ hash: h });
-        say(t(`周期 ${id} 已关闭`, `epoch ${id} closed`));
-      }
-      for (let i = 0; i < 40; i++) {
-        e = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'epochs', args: [id] });
-        if (e[2] === 3) break;
-        const h = await wallet.writeContract({
-          address: pool,
-          abi: poolAbi,
-          functionName: 'settleStep',
-          args: [id, SETTLE_CHUNK],
-          account,
-          chain: chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: h });
-        say(t(`周期 ${id}：${PHASES_ZH[e[2]]} 分块完成`, `epoch ${id}: ${PHASES[e[2]]} chunk done`));
-      }
-    });
-
-  const reveal = () =>
-    run(t('解密我的余额（钱包签名）', 'decrypt my balances (wallet signature)'), async () => {
-      const { wallet, account } = w();
-      const pool = contracts.pool!;
-      const [b, q] = await publicClient.readContract({
-        address: pool,
-        abi: poolAbi,
-        functionName: 'confidentialBalances',
-        args: [account],
-      });
-      const handles: Hex[] = [b, q];
-      const last = await publicClient.readContract({
-        address: pool,
-        abi: poolAbi,
-        functionName: 'lastOrderEpochPlusOne',
-        args: [account],
-      });
-      let fillHandle: Hex | undefined;
-      if (last > 0n) {
-        const id = last - 1n;
-        const n = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'orderCount', args: [id] });
-        for (let i = 0n; i < n; i++) {
-          const o = await publicClient.readContract({ address: pool, abi: poolAbi, functionName: 'orderAt', args: [id, i] });
-          if (o[0].toLowerCase() === account.toLowerCase()) fillHandle = o[4];
-        }
-      }
-      if (fillHandle) handles.push(fillHandle);
-      const [base, quote, fill] = await decryptMine(publicClient, wallet, pool, handles);
-      setBal({ base, quote, fill: fillHandle ? fill : undefined });
     });
 
   if (!isDeployed) {
     return (
       <main>
         <div className="notice">
-          {t('合约尚未部署。请在 ', 'Contracts are not deployed yet. Deploy with ')}
+          {t('合约尚未部署。请在 contracts/ 目录运行 ', 'Contracts are not deployed yet. Run ')}
           <span className="mono">npm run deploy:bsc</span>
-          {t(' （contracts/ 目录）完成部署，然后设置 ', ' in contracts/, then set the ')}
-          <span className="mono">NEXT_PUBLIC_*_ADDRESS</span>
-          {t(' 环境变量（见 README）。', ' variables (see README).')}
+          {t('（见 README）。', ' in contracts/ (see README).')}
         </div>
-        <SelfTest />
       </main>
     );
   }
 
   const left = epoch ? Math.max(0, epoch.endTime - now) : 0;
-  const canClose = epoch && epoch.phase === 0 && left === 0;
+  const idle = !!epoch && epoch.phase === PHASE.Open && left === 0 && epoch.live === 0;
+  const phaseLabel = !epoch
+    ? ''
+    : epoch.phase === PHASE.Open
+      ? left > 0 || idle
+        ? t('开放中', 'Open')
+        : t('已截止，等待结算', 'Closed, settling')
+      : epoch.phase === PHASE.Reveal
+        ? t('公开并撮合中', 'Revealing & matching')
+        : t('已结算', 'Settled');
+  const iHaveOrder = epoch?.myIndex !== undefined;
 
   return (
     <main>
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 20 }}>
-        <h2 style={{ margin: 0 }}>cBNB / cUSDT · {t('密封批次', 'sealed batch')}</h2>
+        <h2 style={{ margin: 0 }}>bBNB / bUSD · {t('密封批次', 'sealed batch')}</h2>
         {account ? (
           <span className="mono addr">{account}</span>
         ) : (
@@ -292,42 +354,67 @@ export default function Trade() {
 
       <div className="grid">
         <div className="card">
-          <h3>{t('当前周期', 'Current epoch')}</h3>
+          <h3>{t('当前轮次', 'Current round')}</h3>
           {epoch ? (
             <table>
               <tbody>
-                <tr><td>{t('周期', 'Epoch')}</td><td className="mono">#{epoch.id.toString()}</td></tr>
-                <tr><td>{t('阶段', 'Phase')}</td><td>{t(PHASES_ZH[epoch.phase]!, PHASES[epoch.phase]!)}</td></tr>
-                <tr><td>{t('剩余时间', 'Closes in')}</td><td>{epoch.phase === 0 ? `${left}s` : '—'}</td></tr>
-                <tr><td>{t('密封订单', 'Sealed orders')}</td><td>{epoch.orders.toString()} {t('（内容已加密）', '(contents encrypted)')}</td></tr>
-                <tr><td>{t('参考中间价', 'Reference mid')}</td><td>${unitsToUsdPerBnb(epoch.price)} / BNB</td></tr>
-                <tr><td>{t('你是否已下单', 'You have an order')}</td><td>{epoch.mine ? t('是', 'yes') : t('否', 'no')}</td></tr>
+                <tr><td>{t('轮次', 'Round')}</td><td className="mono">#{epoch.id.toString()}</td></tr>
+                <tr><td>{t('阶段', 'Phase')}</td><td>{phaseLabel}</td></tr>
+                <tr>
+                  <td>{t('剩余时间', 'Closes in')}</td>
+                  <td>{epoch.phase !== PHASE.Open ? '—' : idle ? t('下一笔订单开启新一轮', 'next order starts a round') : `${left}s`}</td>
+                </tr>
+                <tr><td>{t('密封订单', 'Sealed orders')}</td><td>{epoch.live} {t('（内容不可见）', '(contents hidden)')}</td></tr>
+                <tr>
+                  <td>{epoch.phase === PHASE.Open ? t('Chainlink 实时价', 'Chainlink price') : t('本轮成交价', 'Round price')}</td>
+                  <td>${usd(epoch.price)} / BNB</td>
+                </tr>
+                <tr>
+                  <td>{t('你的订单', 'Your order')}</td>
+                  <td>
+                    {!iHaveOrder
+                      ? t('无', 'none')
+                      : epoch.myRevealed
+                        ? t('已公开，等待撮合', 'revealed, matching')
+                        : t('已密封', 'sealed')}
+                  </td>
+                </tr>
               </tbody>
             </table>
           ) : (
             <p>{t('加载中…', 'loading…')}</p>
           )}
           <div className="row" style={{ marginTop: 14 }}>
-            <button className="btn ghost" disabled={busy || !account || !(canClose || (epoch && epoch.phase > 0 && epoch.phase < 3))} onClick={settle}>
-              {t('关闭并结算', 'Close & settle')}
+            <button className="btn ghost" disabled={busy || !needsKeeper} onClick={() => poke(true)}>
+              {t('立即结算', 'Settle now')}
             </button>
+            {iHaveOrder && epoch?.phase === PHASE.Open && left > 0 && (
+              <button className="btn ghost" disabled={busy} onClick={cancel}>
+                {t('撤销订单', 'Cancel order')}
+              </button>
+            )}
+            {iHaveOrder && epoch?.phase === PHASE.Reveal && !epoch.myRevealed && (
+              <button className="btn ghost" disabled={busy} onClick={selfReveal}>
+                {t('自行公开', 'Reveal it myself')}
+              </button>
+            )}
           </div>
         </div>
 
         <div className="card">
           <h3>{t('1. 领取演示代币', '1. Get demo tokens')}</h3>
+          <p className="hint">{t('免费，每小时可领一次。只需支付少量 BNB 作为 gas。', 'Free, once an hour. You only pay a little BNB for gas.')}</p>
           <div className="row">
-            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('base')}>{t('领取 cBNB', 'Faucet cBNB')}</button>
-            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('quote')}>{t('领取 cUSDT', 'Faucet cUSDT')}</button>
-            <button className="btn ghost" disabled={busy || !account} onClick={enable}>{t('授权资金池', 'Allow pool')}</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('base')}>{t('领取 bBNB', 'Faucet bBNB')}</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('quote')}>{t('领取 bUSD', 'Faucet bUSD')}</button>
           </div>
           <h3 style={{ marginTop: 18 }}>{t('2. 存入 / 提取', '2. Deposit / withdraw')}</h3>
           <label>{t('资产', 'Asset')}</label>
           <select value={depAsset} onChange={(e) => setDepAsset(e.target.value as 'base' | 'quote')}>
-            <option value="quote">USDT</option>
-            <option value="base">BNB</option>
+            <option value="quote">bUSD</option>
+            <option value="base">bBNB</option>
           </select>
-          <label>{t('金额（发送前加密）', 'Amount (encrypted before sending)')}</label>
+          <label>{t('金额', 'Amount')}</label>
           <input value={depAmt} onChange={(e) => setDepAmt(e.target.value)} />
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn" disabled={busy || !account} onClick={() => moveFunds('deposit')}>{t('存入', 'Deposit')}</button>
@@ -345,30 +432,40 @@ export default function Trade() {
           <label>{t('数量（BNB）', 'Size (BNB)')}</label>
           <input value={size} onChange={(e) => setSize(e.target.value)} />
           <label>{side === 'buy' ? t('最高价（美元 / BNB）', 'Max price ($ per BNB)') : t('最低价（美元 / BNB）', 'Min price ($ per BNB)')}</label>
-          <input value={limit} onChange={(e) => setLimit(e.target.value)} />
-          <button className="btn" style={{ marginTop: 14 }} disabled={busy || !account || epoch?.phase !== 0 || epoch?.mine} onClick={place}>
-            {t('加密并提交', 'Encrypt & submit')}
+          <input value={limit} placeholder={epoch ? usd(epoch.price) : ''} onChange={(e) => setLimit(e.target.value)} />
+          <button
+            className="btn"
+            style={{ marginTop: 14 }}
+            disabled={busy || !account || !epoch || epoch.phase !== PHASE.Open || (!idle && left === 0) || iHaveOrder}
+            onClick={place}
+          >
+            {t('密封并提交', 'Seal & submit')}
           </button>
+          <p className="hint">
+            {t(
+              '订单在你的浏览器里用抗量子的 ML-KEM-768 加密，链上只留下指纹。本轮结束后才会公开并撮合。',
+              'Your order is encrypted in your browser with post-quantum ML-KEM-768; the chain only gets a fingerprint. It is opened and matched after the round ends.',
+            )}
+          </p>
         </div>
 
         <div className="card">
-          <h3>{t('4. 只有你能看到', '4. Only you can see this')}</h3>
-          {bal ? (
+          <h3>{t('4. 你的账户', '4. Your account')}</h3>
+          {acct ? (
             <table>
               <tbody>
-                <tr><td>{t('池内 BNB', 'Pool BNB')}</td><td>{formatUnits(bal.base, BASE_DECIMALS)}</td></tr>
-                <tr><td>{t('池内 USDT', 'Pool USDT')}</td><td>{formatUnits(bal.quote, QUOTE_DECIMALS)}</td></tr>
-                {bal.fill !== undefined && (
-                  <tr><td>{t('最近成交', 'Last fill')}</td><td>{formatUnits(bal.fill, BASE_DECIMALS)} BNB</td></tr>
+                <tr><td>{t('池内 bBNB', 'In pool, bBNB')}</td><td>{fmt(acct.poolBase)}</td></tr>
+                <tr><td>{t('池内 bUSD', 'In pool, bUSD')}</td><td>{fmt(acct.poolQuote, TOKEN_DECIMALS, 2)}</td></tr>
+                <tr><td>{t('钱包 bBNB', 'Wallet, bBNB')}</td><td>{fmt(acct.walletBase)}</td></tr>
+                <tr><td>{t('钱包 bUSD', 'Wallet, bUSD')}</td><td>{fmt(acct.walletQuote, TOKEN_DECIMALS, 2)}</td></tr>
+                {acct.lastFill && (
+                  <tr><td>{t('最近成交', 'Last fill')}</td><td>{acct.lastFill}</td></tr>
                 )}
               </tbody>
             </table>
           ) : (
-            <p>{t('余额和成交在链上都是密文。签名一次即可解密你自己的数据。', 'Balances and fills are ciphertext on-chain. Sign once to decrypt yours.')}</p>
+            <p>{t('连接钱包后显示余额。', 'Connect a wallet to see balances.')}</p>
           )}
-          <button className="btn ghost" style={{ marginTop: 14 }} disabled={busy || !account} onClick={reveal}>
-            {t('解密我的数据', 'Decrypt mine')}
-          </button>
         </div>
       </div>
 
@@ -376,7 +473,6 @@ export default function Trade() {
         <h3>{t('操作记录', 'Activity')}</h3>
         <div className="log">{log.join('\n') || t('暂无记录。', 'Nothing yet.')}</div>
       </div>
-      <SelfTest />
     </main>
   );
 }

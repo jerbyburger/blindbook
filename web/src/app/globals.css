@@ -1481,3 +1481,10 @@ html[data-lang='zh'] .btn {
     font-size: 10.5px;
   }
 }
+
+.app .hint {
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 10px;
+}

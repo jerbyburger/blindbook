@@ -19,7 +19,7 @@ const cjk = Noto_Sans_SC({ weight: ['400', '500', '700'], variable: '--font-cjk'
 export const metadata: Metadata = {
   title: `${APP_NAME} 盲簿 — BNB Chain 上没人看得见的订单簿`,
   description:
-    'BlindBook 盲簿：基于 Zama 全同态加密（FHE）的 BNB Chain 密封批量订单簿，订单、余额和成交始终加密。BlindBook: the order book no one can see, a sealed-batch dark pool on BNB Chain built on Zama FHE.',
+    'BlindBook 盲簿：BNB Chain 上的密封批量订单簿，订单在浏览器里用抗量子的 ML-KEM-768 加密，按 Chainlink 价格统一成交。BlindBook: the order book no one can see. Sealed-batch trading on BNB Chain with post-quantum ML-KEM-768 orders and Chainlink pricing.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -40,8 +40,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 </p>
                 <p className="muted" style={{ maxWidth: 420 }}>
                   <L
-                    zh="BNB Chain 隐私黑客松（Zama 赛道）参赛作品。"
-                    en="Built for the BNB Chain Privacy Hackathon (Zama track)."
+                    zh="BNB Chain 隐私黑客松参赛作品。"
+                    en="Built for the BNB Chain Privacy Hackathon."
                   />
                 </p>
               </div>
@@ -64,9 +64,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <div>
                 <h4><L zh="技术栈" en="BUILT WITH" /></h4>
                 <ul>
-                  <li>Zama FHEVM</li>
+                  <li>ML-KEM-768</li>
                   <li>BNB Smart Chain</li>
-                  <li><L zh="Lamport 签名" en="Lamport signatures" /></li>
+                  <li>Chainlink</li>
                 </ul>
               </div>
             </div>

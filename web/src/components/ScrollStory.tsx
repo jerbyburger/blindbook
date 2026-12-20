@@ -156,7 +156,7 @@ export default function ScrollStory({ frames }: { frames?: string }) {
         <div className="story-layer top" data-beat={beat(B.hero)}>
           <div className="wrap">
             <span className="eyebrow">
-              <L zh="密封批量暗池 · BNB Chain · Zama 全同态加密" en="Sealed-batch dark pool · BNB Chain · Zama FHE" />
+              <L zh="密封批量订单簿 · BNB Chain · 抗量子加密" en="Sealed-batch order book · BNB Chain · post-quantum sealed" />
             </span>
             <h1 className="h-xl" style={{ marginTop: 22, maxWidth: 1050 }}>
               <L
@@ -166,8 +166,8 @@ export default function ScrollStory({ frames }: { frames?: string }) {
             </h1>
             <p className="lead" style={{ marginTop: 22 }}>
               <L
-                zh="你的买卖方向、数量和限价在浏览器里加密，上链后依然保持加密，合约直接在密文上完成撮合。看不见的订单，就没人能抢跑。"
-                en="Your side, size and limit price are encrypted in your browser and stay encrypted on-chain, while the contract matches them. Nobody can front-run an order they cannot read."
+                zh="你的买卖方向、数量和限价在浏览器里用抗量子加密密封。本轮结束前，没人能读出它们，也就没人能抢在你前面。"
+                en="Your side, size and limit price are sealed in your browser with post-quantum encryption. Until the round closes nobody can read them, so nobody can trade ahead of you."
               />
             </p>
             <div className="row" style={{ marginTop: 28, gap: 12 }}>
@@ -213,10 +213,10 @@ export default function ScrollStory({ frames }: { frames?: string }) {
               />
             </p>
             <div className="row" style={{ marginTop: 26, gap: 10 }}>
-              <span className="chip"><L zh="方向" en="side" /> <b><L zh="ebool · 已加密" en="ebool · sealed" /></b></span>
-              <span className="chip"><L zh="数量" en="size" /> <b><L zh="euint64 · 已加密" en="euint64 · sealed" /></b></span>
-              <span className="chip"><L zh="限价" en="limit" /> <b><L zh="euint64 · 已加密" en="euint64 · sealed" /></b></span>
-              <span className="chip"><L zh="余额" en="balance" /> <b><L zh="euint64 · 已加密" en="euint64 · sealed" /></b></span>
+              <span className="chip"><L zh="方向" en="side" /> <b><L zh="已密封" en="sealed" /></b></span>
+              <span className="chip"><L zh="数量" en="size" /> <b><L zh="已密封" en="sealed" /></b></span>
+              <span className="chip"><L zh="限价" en="limit" /> <b><L zh="已密封" en="sealed" /></b></span>
+              <span className="chip"><L zh="密封" en="seal" /> <b><L zh="ML-KEM-768" en="ML-KEM-768" /></b></span>
             </div>
           </div>
         </div>
@@ -232,8 +232,8 @@ export default function ScrollStory({ frames }: { frames?: string }) {
             </p>
             <p className="lead" style={{ marginTop: 18 }}>
               <L
-                zh="所有订单在密文上计算，按预言机中间价统一成交。只有你自己能解密你的成交结果。"
-                en="Orders cross at the oracle midpoint, computed on ciphertext. Only you can decrypt your own fill."
+                zh="本轮结束后，所有订单按同一个 Chainlink 价格统一成交。在订单最要紧的时候，没人看得见它。"
+                en="When the round ends, every order crosses at one Chainlink price. Nobody could see it while it mattered."
               />
             </p>
           </div>

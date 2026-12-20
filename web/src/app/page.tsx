@@ -14,39 +14,39 @@ const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
 const STEPS = [
   {
-    t: ['存入资产，余额即刻变成密文', 'Deposit, and your balance turns to ciphertext'],
+    t: ['存入资产，随时可取', 'Deposit, withdraw any time'],
     p: [
-      '把 cBNB 或 cUSDT 存入资金池。从这一刻起，你的余额在链上是一个加密的 euint64：合约可以对它做加减，但谁也读不出数字。',
-      'Move cBNB or cUSDT into the pool. From that moment your balance is an encrypted euint64 on-chain. The contract can add to it and subtract from it; nobody can read it.',
+      '把 bBNB 或 bUSD 存入资金池。下单不会锁定资金，所以你随时都能取回。',
+      'Move bBNB or bUSD into the pool. Orders never lock your funds, so you can always take them back out.',
     ],
-    o: ['结果：链上有余额，却看不到任何数字。', 'Outcome: an on-chain balance with no visible number.'],
+    o: ['结果：资金就位，但没有透露你打算做什么。', 'Outcome: funds in place, and nothing about what you plan to do with them.'],
     vis: 'tiles',
   },
   {
     t: ['在浏览器里密封你的订单', 'Seal your order in the browser'],
     p: [
-      '买卖方向、数量和限价都在你的设备上用 Zama 公钥加密，并附带一个零知识证明，证明这些值格式正确。连你是买还是卖都不会暴露。',
-      'Side, size and limit are encrypted on your device with Zama’s public key and sent with one zero-knowledge proof that they are well formed. Even whether you buy or sell is hidden.',
+      '买卖方向、数量和限价在你的设备上用 ML-KEM-768（NIST 后量子标准 FIPS 203）加 AES-256-GCM 加密。链上只留下一个指纹和一段密文。',
+      'Side, size and limit are encrypted on your device with ML-KEM-768 (NIST’s post-quantum standard, FIPS 203) and AES-256-GCM. The chain only gets a fingerprint and a sealed blob.',
     ],
-    o: ['结果：每位交易者每个周期一笔订单，3 个加密值，1 个证明。', 'Outcome: one order per trader per epoch, 3 encrypted values, 1 proof.'],
+    o: ['结果：本轮进行中，没人能读出你的订单，连买还是卖都看不到。', 'Outcome: while the round runs, nobody can read your order, not even whether you buy or sell.'],
     vis: 'cipher',
   },
   {
-    t: ['批次截止，按同一个公平价格成交', 'The batch closes at one fair price'],
+    t: ['本轮截止，按同一个公平价格成交', 'The round closes at one fair price'],
     p: [
-      '周期结束时记录预言机中间价。合约在密文上逐一检查每笔订单的限价和资金，并为每笔订单同时计算买入和卖出两条分支，方向因此永不泄露。',
-      'When the epoch ends the oracle midpoint is snapshotted. The contract checks every order’s limit and funds against that price on ciphertext, computing the buy and the sell branch for each so the side never leaks.',
+      '两分钟后，合约记录 Chainlink 的 BNB/USD 价格。结算服务打开密封订单并公开到链上，合约逐一核对指纹，任何被篡改的订单都会被拒绝。',
+      'After two minutes the contract snapshots Chainlink’s BNB/USD price. The settlement service opens the sealed orders and posts them; the contract checks each against its fingerprint and rejects anything tampered with.',
     ],
-    o: ['结果：不解密任何一笔订单，就算出总买量和总卖量。', 'Outcome: total buy and sell volume worked out without decrypting a single order.'],
+    o: ['结果：订单一旦提交，任何人（包括结算服务）都无法改动。', 'Outcome: once submitted, nobody can change an order, not even the settlement service.'],
     vis: 'bars',
   },
   {
-    t: ['结算完成，只有你能看到成交', 'Settle, and only you can read your fill'],
+    t: ['统一价格结算', 'Everyone settles at one price'],
     p: [
-      '撮合量按先到先得分配，余额在加密状态下完成划转。你签一次授权，就能解密自己的成交，别人都看不到。',
-      'Matched volume is filled first come, first served, and balances move while still encrypted. You sign a permit and decrypt your own fill. Nobody else can.',
+      '所有订单按同一个 Chainlink 价格先到先得地撮合，余额随即更新。即使结算服务宕机，你也能自己公开订单，资金随时可取。',
+      'Every order crosses at the same Chainlink price, first come first served, and balances update. If the settlement service is ever down, you can reveal your own order, and your funds are always withdrawable.',
     ],
-    o: ['结果：交易在公链上完成，条款却只有你自己知道。', 'Outcome: a trade that happened in public, with terms only you can see.'],
+    o: ['结果：在订单最要紧的时候，没人能抢在你前面。', 'Outcome: nobody could trade ahead of you, because nobody could read your order while it mattered.'],
     vis: 'reveal',
   },
 ];
@@ -157,10 +157,10 @@ export default function Home() {
         <div className="wrap">
           <Head
             eyebrow={['工作原理', 'How it works']}
-            title={['四个步骤，|零明文。', 'Four steps. Zero plaintext.']}
+            title={['四个步骤，|无单可抢。', 'Four steps. Nothing to front-run.']}
             lead={[
-              'BNB Chain 上的密封批量拍卖。所有可能对你不利的数据都用全同态加密保护，合约无需看到它们就能直接计算。',
-              'A sealed batch auction on BNB Chain. Every value that could hurt you is encrypted with fully homomorphic encryption, so the contract computes on it without ever seeing it.',
+              'BNB Chain 上的密封批量拍卖。每一轮进行时，所有订单都用抗量子加密锁住，内存池里没有任何可以复制、抢跑或夹击的东西。',
+              'A sealed batch auction on BNB Chain. While a round is open every order is locked with post-quantum encryption, so there is nothing in the mempool to copy, front-run or sandwich.',
             ]}
           />
           <div className="stack">
@@ -203,8 +203,8 @@ export default function Home() {
             eyebrow={['抗量子安全', 'Quantum safety']}
             title={['为椭圆曲线|被攻破的那一天|而设计。', 'Built for the day the curves break.']}
             lead={[
-              'Zama 的全同态加密建立在格密码难题上，而不是椭圆曲线。对于仍使用 ECDSA 的提现环节，你可以开启基于哈希的一次性签名。',
-              'Zama’s FHE rests on lattice problems, not elliptic curves. And for the part that still uses ECDSA, withdrawals, you can switch on a hash-based one-time signature.',
+              '订单用 ML-KEM-768 密封，这是 NIST 于 2024 年发布的后量子标准（FIPS 203），基于格密码，而不是椭圆曲线。',
+              'Orders are sealed with ML-KEM-768, the post-quantum standard NIST published in 2024 (FIPS 203). It rests on lattice problems, not elliptic curves.',
             ]}
           />
           <QDay />
@@ -217,24 +217,24 @@ export default function Home() {
           <Head
             eyebrow={['实测数据', 'Measured, not promised']}
             title={['来自我们|自己测试的数字。', 'Numbers from our own test runs.']}
-            lead={['来自 FHEVM 模拟环境中的合约测试套件，以及 Zama 线上中继器的实测。', 'From the contract test suite on the FHEVM mock and Zama’s live relayer.']}
+            lead={['来自合约测试套件和线上应用的实测。', 'From the contract test suite and the live app.']}
           />
           <div className="stats">
             <div className="rv" suppressHydrationWarning>
               <div className="big"><Odo value="10" /><small>/10</small></div>
-              <p className="muted"><L zh="项合约测试全部通过：撮合、限价、资金、周期、抗量子提现" en="contract tests passing: matching, limits, funding, epochs, PQ withdraw" /></p>
+              <p className="muted"><L zh="项合约测试全部通过：撮合、限价、资金、篡改检测、结算兜底" en="contract tests passing: matching, limits, funding, tamper checks, fallbacks" /></p>
             </div>
             <div className="rv" suppressHydrationWarning style={d(100)}>
-              <div className="big"><Odo value="37" /><small>%</small></div>
-              <p className="muted"><L zh="一次 4 笔订单的结算仅占用单笔交易 FHE 额度的比例" en="of the per-transaction FHE budget used by a 4-order settle chunk" /></p>
+              <div className="big"><Odo value="120" /><small>s</small></div>
+              <p className="muted"><L zh="每轮时长：两分钟收单，然后统一结算" en="per round: two minutes of sealed orders, then one settlement" /></p>
             </div>
             <div className="rv" suppressHydrationWarning style={d(200)}>
               <div className="big"><Odo value="32" /></div>
-              <p className="muted"><L zh="笔密封订单可进入同一批次，分块结算" en="sealed orders per batch, settled in chunks" /></p>
+              <p className="muted"><L zh="笔密封订单可进入同一轮，一笔交易完成结算" en="sealed orders per round, settled in one transaction" /></p>
             </div>
             <div className="rv" suppressHydrationWarning style={d(300)}>
-              <div className="big"><Odo value="262" /><small>B</small></div>
-              <p className="muted"><L zh="一笔加密订单的输入证明大小，在你的浏览器中生成" en="input proof for an encrypted order, made in your browser" /></p>
+              <div className="big"><Odo value="1088" /><small>B</small></div>
+              <p className="muted"><L zh="ML-KEM-768 密文大小，在你的浏览器中生成" en="ML-KEM-768 ciphertext, made in your browser" /></p>
             </div>
           </div>
         </div>
@@ -246,12 +246,12 @@ export default function Home() {
           <div className="marquee-track">
             {[0, 1].flatMap((k) =>
               [
-                ['Zama FHEVM', 'Zama FHEVM', '在链上直接计算加密的整数和布尔值。', 'Encrypted integers and booleans computed on-chain.'],
-                ['TFHE · 格密码', 'TFHE · lattices', '安全性基于带误差学习（LWE）问题，被认为可抵御量子攻击。', 'Security from Learning With Errors, believed quantum-resistant.'],
-                ['BNB Smart Chain', 'BNB Smart Chain', '出块快、费用低，Zama 已在 BSC 主网运行全同态加密。', 'Fast, cheap blocks; Zama runs FHE on BSC mainnet.'],
-                ['Lamport 签名', 'Lamport signatures', '基于哈希的一次性密钥，守护抗量子模式下的提现。', 'Hash-based one-time keys guard PQ-mode withdrawals.'],
-                ['预言机中间价', 'Oracle midpoint', '每个批次一个参考价格，没有可被操纵的订单簿。', 'One reference price per batch, no order book to game.'],
-                ['门限密钥管理', 'Threshold KMS', '解密密钥分散在多个节点，任何单一方都无法独自掌握。', 'Decryption keys split across a network, never held by one party.'],
+                ['ML-KEM-768', 'ML-KEM-768', 'NIST 后量子标准 FIPS 203，在你的浏览器里运行。', 'NIST’s post-quantum standard, FIPS 203, running in your browser.'],
+                ['AES-256-GCM', 'AES-256-GCM', '用一次性密钥加密订单内容。', 'Encrypts the order body with a one-time key.'],
+                ['Chainlink BNB/USD', 'Chainlink BNB/USD', '每轮一个公允价格，没有可被操纵的盘口。', 'One fair price per round, no book to game.'],
+                ['承诺-揭示', 'Commit–reveal', '链上指纹确保订单无法被篡改。', 'On-chain fingerprints make orders tamper-proof.'],
+                ['BNB Smart Chain', 'BNB Smart Chain', '出块快、费用低，主网直接运行。', 'Fast, cheap blocks, live on mainnet.'],
+                ['无需许可的结算', 'Permissionless settlement', '任何人都能触发结算，交易者也能自行公开订单。', 'Anyone can settle; traders can reveal their own orders.'],
               ].map(([bz, be, sz, se]) => (
                 <div key={`${k}${be}`} className="tech" aria-hidden={k === 1}>
                   <b><L zh={bz} en={be} /></b>
@@ -283,11 +283,11 @@ export default function Home() {
               </thead>
               <tbody>
                 {[
-                  [['成交前的订单', 'Order before it fills'], ['完全公开', 'Fully public', 'bad'], ['揭示前隐藏', 'Hidden until reveal', ''], ['永不公开', 'Never revealed']],
-                  [['成交后的订单', 'Order after it fills'], ['永久公开', 'Public forever', 'bad'], ['揭示后公开', 'Public after reveal', 'bad'], ['仅你可解密', 'Only you can decrypt']],
-                  [['抢跑 / 三明治攻击', 'Front-running / sandwich'], ['常见', 'Common', 'bad'], ['较难', 'Harder', ''], ['无从读取', 'Nothing to read']],
-                  [['成交价格', 'Execution price'], ['随你的单量变动', 'Moves with your size', ''], ['清算价', 'Clearing price', ''], ['预言机中间价', 'Oracle midpoint']],
-                  [['抗量子方案', 'Quantum story'], ['无', 'None', ''], ['取决于方案', 'Depends on scheme', ''], ['格基 FHE + Lamport 提现', 'Lattice FHE + Lamport withdrawals']],
+                  [['本轮进行中的订单', 'Order while the round is open'], ['完全公开', 'Fully public', 'bad'], ['揭示前隐藏', 'Hidden until reveal', ''], ['抗量子密封', 'Sealed, post-quantum']],
+                  [['揭示', 'Reveal step'], ['无', 'None', ''], ['交易者必须回来揭示', 'Traders must come back', 'bad'], ['自动完成，也可自行揭示', 'Automatic, or do it yourself']],
+                  [['抢跑 / 三明治攻击', 'Front-running / sandwich'], ['常见', 'Common', 'bad'], ['较难', 'Harder', ''], ['本轮内无从读取', 'Nothing to read in time']],
+                  [['成交价格', 'Execution price'], ['随你的单量变动', 'Moves with your size', ''], ['清算价', 'Clearing price', ''], ['Chainlink 价格', 'Chainlink price']],
+                  [['抗量子方案', 'Quantum story'], ['无', 'None', ''], ['取决于方案', 'Depends on scheme', ''], ['ML-KEM-768（FIPS 203）', 'ML-KEM-768 (FIPS 203)']],
                 ].map(([row, a, b, us]) => (
                   <tr key={row[1]}>
                     <td><L zh={row[0]} en={row[1]} /></td>

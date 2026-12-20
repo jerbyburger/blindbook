@@ -33,7 +33,8 @@
     "test": "hardhat test",
     "test:coverage": "hardhat test --coverage",
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/DarkPool.ts",
-    "deploy:bsc": "hardhat ignition deploy --network bsc ignition/modules/DarkPool.ts"
+    "deploy:bsc": "hardhat ignition deploy --network bsc ignition/modules/BlindBook.ts --parameters ignition/parameters/bsc.json",
+    "deploy:bsc:fhe": "hardhat ignition deploy --network bsc ignition/modules/DarkPool.ts"
   },
   "dependencies": {
     "@fhevm/solidity": "^0.14.9",

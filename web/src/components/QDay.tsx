@@ -42,16 +42,16 @@ export default function QDay() {
         <div className="qcard" style={{ borderColor: 'rgba(43,75,255,.5)' }}>
           <div className="mono" style={{ color: '#b9c4ff' }}>{t('盲簿', 'BlindBook')}</div>
           <div className="data">
-            <div className="row"><span>{t(`${FROM} 年记录的订单`, `Orders recorded in ${FROM}`)}</span><span>{t('依然密封*', 'still sealed*')}</span></div>
-            <div className="row"><span>{t('余额与成交', 'Balances & fills')}</span><span>{t('依然密封*', 'still sealed*')}</span></div>
-            <div className="row"><span>{t('资金池提现（抗量子模式）', 'Pool withdrawals (PQ mode)')}</span><span>{t('Lamport 签名', 'Lamport-signed')}</span></div>
+            <div className="row"><span>{t('本轮进行中的订单', 'Orders during an open round')}</span><span>{t('依然密封*', 'still sealed*')}</span></div>
+            <div className="row"><span>{t(`${FROM} 年撤销、从未公开的订单`, `Orders cancelled in ${FROM}, never revealed`)}</span><span>{t('依然密封*', 'still sealed*')}</span></div>
+            <div className="row"><span>{t('已结算的成交', 'Settled trades')}</span><span>{t('本轮结束后公开（设计如此）', 'public after the round, by design')}</span></div>
           </div>
         </div>
       </div>
       <p style={{ fontSize: 13, color: 'rgba(244,242,236,.5)', marginTop: 18, maxWidth: 820 }}>
         {t(
-          '* TFHE 建立在格密码（LWE）难题之上，被普遍认为可以抵御量子攻击。抗量子模式为每一笔资金池提现加上基于哈希的 Lamport 签名。滑块上的 Q-Day 年份仅为示意。',
-          '* TFHE is built on lattice problems (LWE), which are believed to resist quantum attacks. PQ mode adds a hash-based Lamport signature to every withdrawal from the pool. The Q-Day year on this slider is for illustration.',
+          '* ML-KEM-768 建立在格密码（Module-LWE）难题之上，被普遍认为可以抵御量子攻击。订单在本轮结束后才会公开，所以保密的正是抢跑最关心的那段时间，以及所有被撤销的订单。你的钱包本身仍使用 ECDSA，和所有 BNB Chain 账户一样。滑块上的 Q-Day 年份仅为示意。',
+          '* ML-KEM-768 rests on lattice problems (Module-LWE), which are believed to resist quantum attacks. Orders are opened once their round closes, so what stays secret is the window front-runners care about, plus any order that is cancelled. Your wallet itself still uses ECDSA, like every BNB Chain account. The Q-Day year on this slider is for illustration.',
         )}
       </p>
     </div>
