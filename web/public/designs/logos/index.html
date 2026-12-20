@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BlindBook · 10 logos</title>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;800;900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+<style>
+  body { margin:0; background:#0c0806; color:#f6ece0; font-family:Epilogue,system-ui,sans-serif; }
+  .wrap { width:min(1280px,100% - 48px); margin:auto; padding:56px 0 80px; }
+  h1 { font-size:clamp(38px,5vw,64px); font-weight:900; letter-spacing:-.045em; margin:0 0 10px; }
+  h1 em { font-family:'Instrument Serif',serif; font-weight:400; color:#ffb347; }
+  p.sub { color:rgba(246,236,224,.55); max-width:640px; margin:0 0 30px; }
+  .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  .c { background:#1e1611; border-radius:24px; overflow:hidden; }
+  .c img { width:100%; aspect-ratio:1; object-fit:contain; display:block; background:#120c09; }
+  .c div { padding:14px 16px 16px; }
+  .c b { display:block; font-size:16px; letter-spacing:-.02em; }
+  .c span { color:rgba(246,236,224,.55); font-size:12.5px; line-height:1.4; }
+  .n { display:inline-flex; background:#ffb347; color:#1d1005; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:900; margin-bottom:8px; }
+  @media (max-width:1000px) { .grid { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>10 logos, <em>Candlelight.</em></h1>
+  <p class="sub">Generated in Higgsfield (Recraft V4.1, vector) from your Pinterest board's style: heavy, flat, negative space, white on black. Every one keeps a single amber detail, following the "save the payoff colour" rule.</p>
+  <div class="grid" id="g"></div>
+</div>
+<script>
+const L = [
+  ['Sleeping B','Both bowls of the B are shut eyelids.'],
+  ['Eye mask','Two b\u2019s back to back make a masquerade mask.'],
+  ['Ballot slot','A stencil B with an amber slot: orders go in sealed.'],
+  ['Sealed book','A closed book forms the B, with an amber wax seal.'],
+  ['Depth ladder','Order-book bars build a b; one amber bar is the fair price.'],
+  ['Keyhole B','A heavy square B with a keyhole cut out.'],
+  ['\u76f2 glyph','The character for blind, rebuilt in blocks.'],
+  ['Closed eyes','A wordmark where the double o becomes shut eyes.'],
+  ['Redacted','BLIND under a redaction bar, BOOK in the clear.'],
+  ['Candle B','A candle flame glows inside the B: the Candlelight brand.'],
+];
+document.getElementById('g').innerHTML = L.map(([n,d],i)=>`<div class="c"><img src="logo-${i+1}.svg" alt="${n}"><div><span class="n">${String(i+1).padStart(2,'0')}</span><b>${n}</b><span>${d}</span></div></div>`).join('');
+</script>
+</body>
+</html>
