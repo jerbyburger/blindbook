@@ -1,4 +1,4 @@
-// Sealing orders for BlindBook: ML-KEM-768 (post-quantum, FIPS 203) wraps a one-time key,
+// Sealing orders for Encryptic: ML-KEM-768 (post-quantum, FIPS 203) wraps a one-time key,
 // AES-256-GCM encrypts the order with it. Used in the browser (seal) and on the server (open).
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
 import { bytesToHex, encodeAbiParameters, hexToBytes, keccak256, type Address, type Hex } from 'viem';

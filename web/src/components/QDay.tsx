@@ -40,7 +40,7 @@ export default function QDay() {
           </div>
         </div>
         <div className="qcard" style={{ borderColor: 'rgba(43,75,255,.5)' }}>
-          <div className="mono" style={{ color: '#b9c4ff' }}>{t('盲簿', 'BlindBook')}</div>
+          <div className="mono" style={{ color: 'var(--hot)' }}>{t('密易', 'Encryptic')}</div>
           <div className="data">
             <div className="row"><span>{t('本轮进行中的订单', 'Orders during an open round')}</span><span>{t('依然密封*', 'still sealed*')}</span></div>
             <div className="row"><span>{t(`${FROM} 年撤销、从未公开的订单`, `Orders cancelled in ${FROM}, never revealed`)}</span><span>{t('依然密封*', 'still sealed*')}</span></div>

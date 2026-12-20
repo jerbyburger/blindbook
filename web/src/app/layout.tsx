@@ -18,9 +18,9 @@ const cjk = Noto_Sans_SC({ weight: ['400', '500', '700', '900'], variable: '--fo
 const cjkSerif = Noto_Serif_SC({ weight: ['700', '900'], variable: '--font-cjk-serif', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} 盲簿 — BNB Chain 上没人看得见的订单簿`,
+  title: `${APP_NAME} 密易 — BNB Chain 上没人看得见的订单簿`,
   description:
-    'BlindBook 盲簿：BNB Chain 上的密封批量订单簿，订单在浏览器里用抗量子的 ML-KEM-768 加密，按 Chainlink 价格统一成交。BlindBook: the order book no one can see. Sealed-batch trading on BNB Chain with post-quantum ML-KEM-768 orders and Chainlink pricing.',
+    'Encryptic 密易：BNB Chain 上的密封批量订单簿，订单在浏览器里用抗量子的 ML-KEM-768 加密，按 Chainlink 价格统一成交。Encryptic: the order book no one can see. Sealed-batch trading on BNB Chain with post-quantum ML-KEM-768 orders and Chainlink pricing.',
 };
 
 /**

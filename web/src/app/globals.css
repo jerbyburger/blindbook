@@ -2170,3 +2170,4 @@ html[data-lang='zh'] .xf-say { line-height: 1.25; }
   .xq .xh-mid { align-self: stretch; margin-right: 0; }
   .xq .xh-tag { font-size: 14px; }
 }
+.logo-word { font-family: var(--sans); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }

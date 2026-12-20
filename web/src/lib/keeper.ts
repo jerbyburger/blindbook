@@ -1,4 +1,4 @@
-// Server-only: advances a BlindBook round. Closes it when time is up, opens the sealed orders
+// Server-only: advances an Encryptic round. Closes it when time is up, opens the sealed orders
 // with the settlement key, reveals them on-chain and settles. Every step is idempotent, so
 // several callers (the cron job, the trade page) can run it at once.
 import { createPublicClient, createWalletClient, http, type Address, type Chain, type Hex } from 'viem';

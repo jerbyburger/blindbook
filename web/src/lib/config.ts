@@ -31,7 +31,7 @@ export const NETWORK_LABEL_ZH = isMainnet ? 'BSC 主网' : 'BSC 测试网';
 const addr = (v: string | undefined) => (v && /^0x[0-9a-fA-F]{40}$/.test(v) ? (v as Address) : undefined);
 
 /**
- * BlindBook deployments per network. Switching networks is one setting (NEXT_PUBLIC_NETWORK);
+ * Encryptic deployments per network. Switching networks is one setting (NEXT_PUBLIC_NETWORK);
  * the NEXT_PUBLIC_*_ADDRESS env vars still override these if set.
  */
 const DEPLOYMENTS: Record<'bsc' | 'bscTestnet', Partial<Record<'pool' | 'base' | 'quote', Address>>> = {

@@ -11,7 +11,7 @@ const DEMO_TRADER: Address = '0x000000000000000000000000000000000000bEEF';
 
 /**
  * Real sealing, in your browser: every change seals the order again with ML-KEM-768 + AES-256-GCM to a key made on
- * this page (the app uses BlindBook's settlement key instead). The output is random each time, so the same order never
+ * this page (the app uses Encryptic's settlement key instead). The output is random each time, so the same order never
  * looks the same twice.
  */
 export default function SealPlayground() {

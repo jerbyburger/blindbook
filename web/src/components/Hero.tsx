@@ -3,13 +3,13 @@ import type { CSSProperties } from 'react';
 
 import { L, Roll } from './Text';
 
-/** Cover: nothing but the white BLINDBOOK wordmark. Then the short statement on its own screen. */
+/** Cover: nothing but the white ENCRYPTIC wordmark. Then the short statement on its own screen. */
 export default function Hero() {
   return (
     <>
-      <section className="xh" aria-label="BlindBook">
-        <h1 className="xh-word" aria-label="BlindBook">
-          {'BLINDBOOK'.split('').map((c, i) => (
+      <section className="xh" aria-label="Encryptic">
+        <h1 className="xh-word" aria-label="Encryptic">
+          {'ENCRYPTIC'.split('').map((c, i) => (
             <span key={i} aria-hidden style={{ '--i': i } as CSSProperties}>{c}</span>
           ))}
         </h1>

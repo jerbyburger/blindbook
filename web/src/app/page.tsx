@@ -116,13 +116,13 @@ export default function Home() {
       {/* ------------------------------------------------------------------------------------------------ about */}
       <section className="xs" id="problem">
         <div className="xw">
-          <Label t={['关于盲簿', 'About Us']} />
+          <Label t={['关于密易', 'About Us']} />
           <div className="g2">
-            <H2 a={['我们是', 'We are']} b={['盲簿', 'BlindBook']} />
+            <H2 a={['我们是', 'We are']} b={['密易', 'Encryptic']} />
             <p className="t-say rv" suppressHydrationWarning>
               <L
-                zh={<><b>盲簿</b>是 BNB Chain 上的密封批量订单簿。公链会把你的交易泄露两次——现在给机器人，将来给量子计算机。我们让订单<b>在最要紧的时候没人看得见</b>。</>}
-                en={<><b>BlindBook</b> is a sealed-batch order book on BNB Chain. Public chains leak your trade twice, to bots today and quantum computers tomorrow. We keep orders <b>unseen while they matter</b>.</>}
+                zh={<><b>密易</b>是 BNB Chain 上的密封批量订单簿。公链会把你的交易泄露两次——现在给机器人，将来给量子计算机。我们让订单<b>在最要紧的时候没人看得见</b>。</>}
+                en={<><b>Encryptic</b> is a sealed-batch order book on BNB Chain. Public chains leak your trade twice, to bots today and quantum computers tomorrow. We keep orders <b>unseen while they matter</b>.</>}
               />
             </p>
           </div>
@@ -171,8 +171,8 @@ export default function Home() {
             <H2 a={['它如何', 'How does']} b={['运作', 'it work']} />
             <p className="t-say rv" suppressHydrationWarning>
               <L
-                zh={<>在<b>盲簿</b>，从存入到结算的每一步都经过设计，<b>让你的方向、数量和限价</b>在本轮结束前不被任何人看见。</>}
-                en={<>At <b>BlindBook</b>, every step from deposit to settlement is built so that <b>your side, size and limit</b> stay unseen until the round closes.</>}
+                zh={<>在<b>密易</b>，从存入到结算的每一步都经过设计，<b>让你的方向、数量和限价</b>在本轮结束前不被任何人看见。</>}
+                en={<>At <b>Encryptic</b>, every step from deposit to settlement is built so that <b>your side, size and limit</b> stay unseen until the round closes.</>}
               />
             </p>
           </div>

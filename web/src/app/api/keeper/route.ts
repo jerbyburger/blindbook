@@ -1,6 +1,6 @@
 import { runKeeper } from '@/lib/keeper';
 
-// Advances the current BlindBook round (close, reveal, settle). Safe to call by anyone, any time:
+// Advances the current Encryptic round (close, reveal, settle). Safe to call by anyone, any time:
 // each step is simulated first and skipped if there is nothing to do.
 export async function POST() {
   try {

@@ -65,7 +65,7 @@ export default function SiteFoot() {
       </div>
       <div className="xf-end">
         <span>
-          © 2026 <b>BlindBook 盲簿</b> — <L zh="BNB 隐私黑客松参赛作品" en="BNB Privacy Hackathon entry" />
+          © 2026 <b>Encryptic 密易</b> — <L zh="BNB 隐私黑客松参赛作品" en="BNB Privacy Hackathon entry" />
         </span>
         <span className="xf-count">
           <L zh="提交截止" en="Submissions close in" />

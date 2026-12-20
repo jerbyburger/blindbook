@@ -9,7 +9,7 @@ export default function Nav() {
   return (
     <header className="nav xn" suppressHydrationWarning>
       <div className="xn-bar">
-        <Link href="/" className="brand" aria-label="BlindBook 盲簿">
+        <Link href="/" className="brand" aria-label="Encryptic 密易">
           <Logo />
         </Link>
         <div className="xn-right">
