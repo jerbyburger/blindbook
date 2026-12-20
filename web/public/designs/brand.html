@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BlindBook 盲簿 · logos + colours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,400;0,600;0,800;0,900;1,800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0f0f0e; --s:#1a1a18; --t:#f3efe4; --m:rgba(243,239,228,.55); --a:#d4ff3a; --b:#ff4fa3; --c:#4f6bff; --d:#ff5a2c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--t); font-family:Epilogue, 'Noto Sans SC', system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  .wrap { width:min(1280px, 100% - 48px); margin:auto; }
+  header.top { padding:56px 0 28px; }
+  h1 { font-size:clamp(40px,5vw,72px); font-weight:900; letter-spacing:-.04em; margin:0; line-height:.95; }
+  h1 em, h2 em { font-family:'Instrument Serif', serif; font-weight:400; font-style:italic; letter-spacing:-.01em; }
+  h2 { font-size:40px; font-weight:900; letter-spacing:-.035em; margin:80px 0 8px; }
+  p.sub { color:var(--m); max-width:640px; font-size:17px; line-height:1.5; }
+  .pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 12px; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+
+  /* ---------- logos ---------- */
+  .logos { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:28px; }
+  .lg { background:var(--s); border-radius:28px; padding:22px; cursor:pointer; transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; position:relative; }
+  .lg:hover { transform:translateY(-4px) rotate(-.6deg); }
+  .lg.on { box-shadow:0 0 0 3px var(--a); }
+  .lg .no { position:absolute; top:18px; right:18px; background:var(--a); color:#111; }
+  .lg .stage { height:170px; display:grid; place-items:center; color:var(--t); }
+  .lg .stage svg.mark { width:104px; height:104px; }
+  .lg h3 { margin:10px 0 4px; font-size:20px; font-weight:900; letter-spacing:-.02em; }
+  .lg p { margin:0; color:var(--m); font-size:13.5px; line-height:1.45; min-height:58px; }
+  .lg .lockup { margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-between; }
+  .fav { display:flex; gap:8px; align-items:center; }
+  .fav span { width:22px; height:22px; border-radius:6px; background:#000; display:grid; place-items:center; color:var(--t); }
+  .fav span svg { width:16px; height:16px; }
+
+  /* wordmarks */
+  .wm { display:inline-flex; align-items:center; gap:8px; font-size:22px; line-height:1; color:var(--t); white-space:nowrap; }
+  .wm svg.mark { width:28px; height:28px; }
+  .wm b { font-weight:900; letter-spacing:-.04em; }
+  .wm i { font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; font-size:1.12em; letter-spacing:-.01em; }
+  .wm small { font-size:.5em; color:var(--m); font-weight:700; margin-left:2px; }
+  .wm.big { font-size:46px; }
+  .redact { background:var(--a); color:var(--bg); padding:0 .12em; border-radius:.12em; }
+  .kh { display:inline-block; width:.36em; height:.8em; vertical-align:-.04em; margin:0 .03em; }
+
+  /* ---------- palettes ---------- */
+  .pals { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; margin-top:28px; }
+  .pal { border-radius:32px; overflow:hidden; background:var(--bg); color:var(--t); position:relative; outline:1px solid rgba(255,255,255,.06); }
+  .pal .bar { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; }
+  .rb { width:34px; height:34px; border-radius:50%; background:var(--a); display:grid; place-items:center; color:var(--bg); font-weight:900; }
+  .rb.ghost { background:var(--t); }
+  .pal .hero { padding:24px 30px 10px; }
+  .pal .hero h4 { margin:0; font-size:44px; line-height:1.02; font-weight:900; letter-spacing:-.045em; font-family:'Noto Sans SC', Epilogue, sans-serif; }
+  .pal .hero h4 .ser { font-family:'Noto Serif SC', serif; color:var(--a); position:relative; white-space:nowrap; }
+  .pal .hero h4 .ser svg { position:absolute; left:-4%; width:108%; bottom:-14px; height:16px; }
+  .pal .hero p { color:var(--m); font-size:14px; margin:30px 0 0; max-width:420px; }
+  .pal .row { display:flex; gap:8px; flex-wrap:wrap; padding:18px 30px 0; }
+  .pal .sent { padding:22px 30px 0; font-size:30px; font-weight:900; letter-spacing:-.04em; white-space:nowrap; overflow:hidden; font-family:'Noto Sans SC', Epilogue, sans-serif; }
+  .pal .cards { display:flex; gap:12px; padding:26px 30px 30px; }
+  .pal .card { flex:1; border-radius:22px; padding:16px; font-size:13px; font-weight:700; line-height:1.35; }
+  .pal .card:nth-child(1) { background:var(--s); transform:rotate(-2deg); }
+  .pal .card:nth-child(2) { background:var(--a); color:var(--bg); transform:rotate(1.5deg); }
+  .pal .card:nth-child(3) { background:var(--c); color:#fff; transform:rotate(-1deg); }
+  .pal .card b { display:block; font-size:22px; letter-spacing:-.03em; margin-bottom:4px; }
+  .pal .btn { display:inline-flex; margin-top:20px; border-radius:999px; padding:12px 20px; background:var(--t); color:var(--bg); font-weight:800; font-size:13px; }
+  .pal .btn.a { background:var(--a); margin-left:8px; }
+  .pal .name { position:absolute; right:22px; bottom:20px; }
+  .pal .sw { display:flex; gap:4px; position:absolute; right:22px; top:66px; }
+  .pal .sw i { width:16px; height:16px; border-radius:50%; outline:1px solid rgba(255,255,255,.15); }
+
+  @media (max-width:1000px) { .logos { grid-template-columns:repeat(2,1fr); } .pals { grid-template-columns:1fr; } }
+  footer { color:var(--m); padding:80px 0 60px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="pill" style="background:var(--a);color:#111">BlindBook · 盲簿</span>
+    <h1 style="margin-top:18px">8 logos, <em>8 dark colourways.</em></h1>
+    <p class="sub">Click a logo to drop it into every colour sample below. Each logo has a meaning, shown under it. The samples use the template's look: rounded shapes, no hard borders, a heavy sans with one italic serif word.</p>
+  </header>
+
+  <h2>Logos</h2>
+  <div class="logos" id="logos"></div>
+
+  <h2>Colours <em>(all dark)</em></h2>
+  <p class="sub">Same mini homepage in each colourway. The logo shown is the one you clicked above.</p>
+  <div class="pals" id="pals"></div>
+
+  <footer>Concepts only. Nothing on the live site has changed.</footer>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 1 Braille B -->
+    <symbol id="m1" viewBox="0 0 64 64">
+      <circle cx="22" cy="14" r="8" fill="var(--a)"/><circle cx="42" cy="14" r="6.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/>
+      <circle cx="22" cy="32" r="8" fill="var(--a)"/><circle cx="42" cy="32" r="6.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/>
+      <circle cx="22" cy="50" r="6.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/><circle cx="42" cy="50" r="6.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/>
+    </symbol>
+    <!-- 2 Closed eye with order-book lashes -->
+    <symbol id="m2" viewBox="0 0 64 64">
+      <path d="M6 24 Q32 50 58 24" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="var(--a)" stroke-width="5" stroke-linecap="round">
+        <path d="M14 36 v8"/><path d="M23 41 v14"/><path d="M32 43 v10"/><path d="M41 41 v17"/><path d="M50 36 v6"/>
+      </g>
+    </symbol>
+    <!-- 3 Seal 盲 -->
+    <symbol id="m3" viewBox="0 0 64 64">
+      <rect x="6" y="6" width="52" height="52" rx="16" fill="var(--a)" transform="rotate(-6 32 32)"/>
+      <text x="32" y="45" text-anchor="middle" font-family="Noto Serif SC, serif" font-weight="900" font-size="36" fill="var(--bg)" transform="rotate(-6 32 32)">盲</text>
+    </symbol>
+    <!-- 4 Eclipse -->
+    <symbol id="m4" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="24" fill="var(--a)"/>
+      <circle cx="40" cy="27" r="22" fill="var(--bg)"/>
+      <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"/>
+    </symbol>
+    <!-- 5 Depth-bar B -->
+    <symbol id="m5" viewBox="0 0 64 64">
+      <g fill="var(--a)"><rect x="10" y="6" width="30" height="5" rx="2.5"/><rect x="10" y="13" width="38" height="5" rx="2.5"/><rect x="10" y="20" width="40" height="5" rx="2.5"/><rect x="10" y="27" width="32" height="5" rx="2.5"/></g>
+      <g fill="currentColor"><rect x="10" y="34" width="38" height="5" rx="2.5"/><rect x="10" y="41" width="44" height="5" rx="2.5"/><rect x="10" y="48" width="42" height="5" rx="2.5"/><rect x="10" y="55" width="32" height="5" rx="2.5"/></g>
+    </symbol>
+    <!-- 6 Keyhole -->
+    <symbol id="m6" viewBox="0 0 64 64">
+      <rect x="6" y="6" width="52" height="52" rx="26" fill="var(--a)"/>
+      <circle cx="32" cy="26" r="8" fill="var(--bg)"/><path d="M27 30 L24 46 H40 L37 30 Z" fill="var(--bg)"/>
+    </symbol>
+    <!-- 7 Closed book + ribbon -->
+    <symbol id="m7" viewBox="0 0 64 64">
+      <rect x="10" y="8" width="40" height="44" rx="9" fill="currentColor"/>
+      <rect x="18" y="8" width="32" height="44" rx="7" fill="currentColor"/>
+      <path d="M10 46 q0 8 9 8 h31" fill="none" stroke="currentColor" stroke-width="4" opacity=".45"/>
+      <path d="M36 8 v26 l5 -5 l5 5 v-26 z" fill="var(--a)"/>
+    </symbol>
+    <!-- 8 Redacted b -->
+    <symbol id="m8" viewBox="0 0 64 64">
+      <path d="M14 6 h9 v18 a17 17 0 1 1 -9 15 z" fill="currentColor"/>
+      <circle cx="31" cy="39" r="8" fill="var(--bg)"/>
+      <rect x="4" y="30" width="56" height="12" rx="6" fill="var(--a)"/>
+    </symbol>
+    <!-- keyhole glyph for wordmark -->
+    <symbol id="kh" viewBox="0 0 12 28"><circle cx="6" cy="6" r="5.5" fill="var(--a)"/><path d="M3.2 9 L1.5 28 H10.5 L8.8 9 Z" fill="var(--a)"/></symbol>
+  </defs>
+</svg>
+
+<script>
+const LOGOS = [
+  { n:'Braille B', d:'盲 means blind. This is the letter B in braille: two raised dots, four empty. A clean mark that literally reads "B".', wm:'<b>Blind</b><i>book</i>' },
+  { n:'Closed eye', d:'A shut eyelid whose lashes are order-book bars. Nobody can see the book. Friendly, and works small.', wm:'<b>Blind</b><i>book</i>' },
+  { n:'盲 chop seal', d:'A modern Chinese seal (印章) stamped with 盲. Orders are sealed; the brand is too. Strong for a Chinese-first site.', wm:'<b>Blind</b><i>book</i><small>盲簿</small>' },
+  { n:'Eclipse', d:'The price is covered, then revealed. A lit crescent: the moment before settlement. Very calm and premium.', wm:'<b>Blind</b><i>book</i>' },
+  { n:'Depth-bar B', d:'An order-book depth chart stacked into a B: bids in colour on top, asks in white below. The most "trading" of the set.', wm:'<b>Blind</b><i>book</i>' },
+  { n:'Keyhole', d:'A round badge with a keyhole. In the wordmark, the i of "blind" becomes the keyhole.', wm:'<b>bl<svg class="kh" viewBox="0 0 12 28"><use href="#kh" width="12" height="28"/></svg>nd</b><i>book</i>' },
+  { n:'Closed book', d:'A closed book with a bookmark ribbon. Plain and readable at a glance; the ribbon carries the colour.', wm:'<b>Blind</b><i>book</i>' },
+  { n:'Redacted b', d:'A lowercase b with a redaction bar through it: the classified-document feel, but rounded and friendly.', wm:'<span class="redact"><b>Blind</b></span><i>book</i>' },
+];
+const PALS = [
+  { n:'Ink + Acid', bg:'#0f0f0e', s:'#1c1c19', t:'#f3efe4', a:'#d4ff3a', b:'#ff4fa3', c:'#4f6bff', d:'#ff5a2c' },
+  { n:'Midnight + Coral', bg:'#0b0d17', s:'#161a2b', t:'#f4efe8', a:'#ff6a4d', b:'#ffc94d', c:'#5b7bff', d:'#ff6a4d' },
+  { n:'Forest night', bg:'#0b1410', s:'#14231c', t:'#eef3e8', a:'#3ddc84', b:'#f6e05e', c:'#2f8f6a', d:'#ff7a59' },
+  { n:'Plum', bg:'#130b19', s:'#211429', t:'#f6eefb', a:'#ff5fb0', b:'#b8a2ff', c:'#7a4dff', d:'#ffd166' },
+  { n:'Cobalt, warmer', bg:'#070b1c', s:'#111833', t:'#f3efe4', a:'#4d6bff', b:'#f3efe4', c:'#2b4bff', d:'#ffb547' },
+  { n:'Oxblood + Amber', bg:'#150a0a', s:'#241212', t:'#f6ece2', a:'#ffb020', b:'#ff5a4a', c:'#8a2c2c', d:'#ffb020' },
+  { n:'Graphite + Ice', bg:'#101214', s:'#1b1e22', t:'#eef2f6', a:'#8fd3ff', b:'#c7f0ff', c:'#2f6f9a', d:'#ff8a65' },
+  { n:'Charcoal party', bg:'#141414', s:'#202020', t:'#f3efe4', a:'#d6ff3d', b:'#ff4fa3', c:'#3f5bff', d:'#ff4a1e' },
+];
+let pick = 0;
+const mark = (i, cls='mark') => `<svg class="${cls}" viewBox="0 0 64 64"><use href="#m${i+1}"/></svg>`;
+const squig = `<svg viewBox="0 0 120 16" preserveAspectRatio="none"><path d="M2 10 C 20 2, 34 16, 52 8 S 86 2, 118 9" fill="none" stroke="var(--b)" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+function renderLogos() {
+  document.getElementById('logos').innerHTML = LOGOS.map((l, i) => `
+    <div class="lg ${i===pick?'on':''}" data-i="${i}">
+      <span class="pill no">${String(i+1).padStart(2,'0')}</span>
+      <div class="stage">${mark(i)}</div>
+      <h3>${l.n}</h3><p>${l.d}</p>
+      <div class="lockup"><span class="wm">${mark(i)}${l.wm}</span>
+        <span class="fav" title="favicon size"><span>${mark(i)}</span></span></div>
+    </div>`).join('');
+  document.querySelectorAll('.lg').forEach(el => el.onclick = () => { pick = +el.dataset.i; renderLogos(); renderPals(); });
+}
+function renderPals() {
+  const l = LOGOS[pick];
+  document.getElementById('pals').innerHTML = PALS.map((p, i) => `
+    <div class="pal" style="--bg:${p.bg};--s:${p.s};--t:${p.t};--m:${p.t}99;--a:${p.a};--b:${p.b};--c:${p.c};--d:${p.d}">
+      <div class="bar"><span class="rb">←</span><span class="wm">${mark(pick)}${l.wm}</span><span class="rb ghost">≡</span></div>
+      <div class="sw">${[p.bg,p.s,p.t,p.a,p.b,p.c].map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+      <div class="hero">
+        <h4>在暗处交易。<br>连<span class="ser">量子计算机${squig}</span>也看不见。</h4>
+        <p>你的买卖方向、数量和限价在浏览器里用抗量子加密密封。本轮结束前，没人能读出它们。</p>
+        <span class="btn">启动应用 →</span><span class="btn a">看看区别</span>
+      </div>
+      <div class="sent"><span>存入，</span><span style="color:var(--a)">密封，</span><span style="color:var(--b)">统一价格，</span><span style="color:var(--c)">结算。</span></div>
+      <div class="row">
+        <span class="pill" style="background:var(--a);color:var(--bg)">01 存入</span>
+        <span class="pill" style="background:var(--b);color:var(--bg)">02 密封</span>
+        <span class="pill" style="background:var(--c);color:#fff">03 统一价格</span>
+        <span class="pill" style="background:var(--d);color:var(--bg)">04 结算</span>
+      </div>
+      <div class="cards">
+        <div class="card"><b>120 s</b>每轮时长</div>
+        <div class="card"><b>1088 B</b>ML-KEM-768 密文</div>
+        <div class="card"><b>0</b>可抢跑的订单</div>
+      </div>
+      <span class="pill name" style="background:var(--t);color:var(--bg)">${String.fromCharCode(65+i)} · ${p.n}</span>
+    </div>`).join('');
+}
+renderLogos(); renderPals();
+</script>
+</body>
+</html>
