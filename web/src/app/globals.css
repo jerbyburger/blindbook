@@ -1695,3 +1695,90 @@ html[data-lang='zh'] .ph-word { letter-spacing: -0.02em; }
 .logo { align-items: center; gap: 10px; }
 .logo-mark { display: block; flex: none; }
 .logo-zh { align-self: flex-end; margin-bottom: 2px; }
+.story--native .story-veil { background: linear-gradient(180deg, rgba(18, 12, 9, 0.82) 0%, rgba(18, 12, 9, 0.25) 45%, rgba(18, 12, 9, 0.05) 62%, rgba(18, 12, 9, 0.94) 100%); }
+
+/* ------------------------------------------- portal: the site opens out of the lock */
+.story--native .story-layer .wrap { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.story--native .story-layer .row { justify-content: center; }
+.story--native .story-layer p { margin-left: auto; margin-right: auto; }
+.story--native .story-layer.hero { padding-bottom: clamp(40px, 8vh, 90px); }
+.story--native .story-layer.hero .wrap { height: 100%; }
+.story--native .story-layer.hero .h-xl { font-size: clamp(40px, 5.4vw, 84px); }
+.story--native .hero-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; }
+.story--native .story-layer.bottom { display: none; }
+.story--native .story-progress { display: none; }
+/* keep the middle of the frame (the lock) clear: dark at top for the copy, dark at the bottom for the buttons */
+.story--native .story-veil { background: linear-gradient(180deg, rgba(18, 12, 9, 0.86) 0%, rgba(18, 12, 9, 0.35) 34%, rgba(18, 12, 9, 0) 46%, rgba(18, 12, 9, 0.05) 60%, rgba(18, 12, 9, 0.7) 76%, rgba(18, 12, 9, 0.9) 100%); }
+.story--native .story-media { transform-origin: 49% 46.5%; }
+.story-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 120% at 49% 46.5%, #fff1d2 0%, #ffd08a 22%, #e8a25a 48%, #6b3f1c 78%, #2a1a0d 100%);
+  will-change: opacity;
+}
+
+.portal-next {
+  position: relative;
+  z-index: 3;
+  margin-top: -100vh !important;
+  margin-top: -100svh !important;
+  border-radius: 0 !important;
+  overflow-x: clip;
+  will-change: transform, opacity;
+}
+.portal-next > .wrap { transform-origin: 49% 46.5vh; will-change: transform; }
+/* the first room of the site keeps some of the lock's light */
+#problem.portal-next {
+  background:
+    radial-gradient(80% 60% at 49% 46.5%, rgba(255, 179, 71, 0.16) 0%, rgba(232, 162, 90, 0.06) 45%, transparent 78%),
+    radial-gradient(110% 70% at 85% 0%, #1a2530 0%, #0e1317 62%);
+}
+
+/* gold "trace" accent: a thin circuit line with a light pulse running into a node, before each section eyebrow */
+.section .eyebrow { position: relative; }
+.trace {
+  display: block;
+  position: relative;
+  width: min(220px, 40vw);
+  height: 2px;
+  margin: 0 0 18px;
+  background: linear-gradient(90deg, rgba(255, 179, 71, 0) 0%, rgba(255, 179, 71, 0.45) 100%);
+  overflow: visible;
+}
+.trace::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pay);
+  box-shadow: 0 0 12px 2px rgba(255, 179, 71, 0.7);
+}
+.trace i {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 36px;
+  height: 6px;
+  border-radius: 3px;
+  background: radial-gradient(closest-side, #fff4d6, rgba(255, 179, 71, 0.8) 50%, rgba(255, 179, 71, 0));
+  animation: trace-run 2.6s cubic-bezier(0.5, 0, 0.6, 1) infinite;
+  will-change: transform;
+}
+@keyframes trace-run {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(min(190px, 34vw)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .trace i { animation: none; opacity: 0; } }
+.story--native .story-layer .h-lg { font-size: clamp(28px, 3.5vw, 54px); max-width: 860px !important; }
+@media (max-width: 640px) {
+  .story--native .story-layer.top { padding-top: 96px; }
+  .story--native .story-layer.hero .h-xl { font-size: 34px; }
+  .story--native .story-layer.hero .eyebrow { display: none; }
+}

@@ -8,7 +8,7 @@ import SealPlayground from '@/components/SealPlayground';
 import StepsRail from '@/components/StepsRail';
 import { L, Odo, Roll, Words } from '@/components/Text';
 
-/** Higgsfield fly-in, scrubbed by scroll (WebCodecs). Set to undefined to fall back to the still plate. */
+/** Higgsfield dive along the power lines into the lock, scrubbed by scroll (WebCodecs). Undefined = still plate only. */
 const STORY_FRAMES: string | undefined = '/media/story.h264';
 
 const ROW_A: [string, string, string][] = [
@@ -34,6 +34,9 @@ function Head({ eyebrow, title, lead, light }: { eyebrow: [string, string]; titl
   return (
     <div className="sec-head">
       <div>
+        <span className="trace" aria-hidden>
+          <i />
+        </span>
         <span className="eyebrow rv" suppressHydrationWarning style={light ? { color: 'rgba(244,242,236,.6)' } : undefined}>
           <L zh={eyebrow[0]} en={eyebrow[1]} />
         </span>
@@ -49,7 +52,7 @@ function Head({ eyebrow, title, lead, light }: { eyebrow: [string, string]; titl
 export default function Home() {
   return (
     <main>
-      <ScrollStory frames={STORY_FRAMES} />
+      <ScrollStory frames={STORY_FRAMES} native />
 
       {/* ------------------------------------------------------------------ problem */}
       <section className="section" id="problem">
