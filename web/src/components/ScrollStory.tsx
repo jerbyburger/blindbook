@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 
 import { loadFrameScrubber, type FrameScrubber } from '@/components/fx/frame-scrubber';
 
+import Clock from './Clock';
 import { L, Roll } from './Text';
 
 /** [fade in from, fully in at, fade out from, gone at], in scroll progress 0..1. */
@@ -213,40 +214,27 @@ export default function ScrollStory({
         <div className="story-veil" />
         {native && <div className="story-flash" aria-hidden />}
 
-        <div className="story-layer top hero" data-beat={beat(T.hero)}>
-          <div className="wrap">
-            <span className="eyebrow">
-              <L zh="密封批量订单簿 · BNB Chain · 抗量子加密" en="Sealed-batch order book · BNB Chain · post-quantum sealed" />
-            </span>
-            <h1 className="h-xl" style={{ marginTop: 22, maxWidth: 1050 }}>
+        <div className="story-layer xh" data-beat={beat(T.hero)}>
+          <div className="xh-tag">
+            <span className="xh-pin" aria-hidden />
+            <L zh="密封批量订单簿 · BNB Chain · 抗量子加密" en="Sealed-batch order book · BNB Chain · post-quantum" />
+          </div>
+          <div className="xh-mid">
+            <h1 className="xh-say">
               <L
-                zh={<>在暗处交易。<br /><span className="accent">连未来的量子计算机也看不见。</span></>}
-                en={<>Trade in the dark.<br /><span className="accent">Even from tomorrow&apos;s computers.</span></>}
+                zh={<>在公链上，每一笔订单都是信号。盲簿把它<span className="x-hot">密封起来</span>——机器人读不到，明天的量子计算机也读不到。</>}
+                en={<>On a public chain every order is a signal. BlindBook keeps it <span className="x-hot">sealed</span>, from today&apos;s bots and tomorrow&apos;s quantum computers.</>}
               />
             </h1>
-            <div className="hero-foot">
-              <p className="lead" style={{ marginTop: 22 }}>
-                <L
-                  zh="你的买卖方向、数量和限价在浏览器里用抗量子加密密封。本轮结束前，没人能读出它们，也就没人能抢在你前面。"
-                  en="Your side, size and limit price are sealed in your browser with post-quantum encryption. Until the round closes nobody can read them, so nobody can trade ahead of you."
-                />
-              </p>
-              <div className="row" style={{ marginTop: 28, gap: 12 }}>
-                <Link href="/trade" className="btn">
-                  <span className="dot" />
-                  <Roll zh="启动应用" en="Launch app" />
-                </Link>
-                <Link href="#demo" className="btn light">
-                  <Roll zh="看看区别" en="See the difference" />
-                </Link>
-              </div>
-            </div>
+            <Link href="/trade" className="x-btn hot">
+              <Roll zh="启动应用" en="Launch app" />
+            </Link>
           </div>
-        </div>
-        <div className="story-layer bottom" data-beat={beat(T.hero)}>
-          <div className="wrap row" style={{ justifyContent: 'flex-end' }}>
-            <span className="mono muted"><L zh="向下滚动 ↓" en="Scroll ↓" /></span>
+          <div className="xh-foot">
+            <Clock className="xh-clock" />
+            <span className="xh-copy">© 2026</span>
           </div>
+          <div className="xh-word" aria-hidden>BLINDBOOK</div>
         </div>
 
         <div className="story-layer top" data-beat={beat(T.signal)}>

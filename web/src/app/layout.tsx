@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { Epilogue, Fragment_Mono, Instrument_Serif, Noto_Sans_SC, Noto_Serif_SC } from 'next/font/google';
+import { Fragment_Mono, Inter, Instrument_Serif, Noto_Sans_SC, Noto_Serif_SC } from 'next/font/google';
 import Link from 'next/link';
 
+import Clock from '@/components/Clock';
 import Countdown from '@/components/Countdown';
 import Motion from '@/components/Motion';
 import Logo from '@/components/Logo';
@@ -12,7 +13,7 @@ import { LANG_BOOT } from '@/lib/i18n';
 
 import './globals.css';
 
-const sans = Epilogue({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 const mono = Fragment_Mono({ subsets: ['latin'], weight: '400', variable: '--font-mono', display: 'swap' });
 // Google serves CJK fonts in small unicode-range slices, so only the characters on the page are downloaded.
@@ -43,57 +44,44 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <Nav />
         {children}
-        <footer className="footer">
+        <footer className="footer xf" data-tone="light">
           <div className="wrap">
-            <div className="footer-grid">
+            <div className="xf-grid">
               <div>
-                <Logo full />
-                <p className="h-md" style={{ maxWidth: 420, marginTop: 28 }}>
-                  <L zh="在暗处交易，在链上结算。" en="Trade in the dark. Settle in the open." />
+                <p className="xf-say">
+                  <L zh={<>在暗处交易，<br /><b>在链上结算。</b></>} en={<>Trade in the dark.<br /><b>Settle in the open.</b></>} />
                 </p>
-                <p className="muted" style={{ maxWidth: 420 }}>
-                  <L
-                    zh="BNB Chain 隐私黑客松参赛作品。"
-                    en="Built for the BNB Chain Privacy Hackathon."
-                  />
+                <Clock className="xf-clock" />
+                <p className="xf-small">
+                  <L zh={<>BNB Chain 隐私黑客松<br />参赛作品</>} en={<>Built for the BNB Chain<br />Privacy Hackathon</>} />
                 </p>
               </div>
-              <div>
-                <h4><L zh="浏览" en="EXPLORE" /></h4>
-                <ul>
-                  <li><Link href="/#problem"><L zh="问题所在" en="The problem" /></Link></li>
-                  <li><Link href="/#how"><L zh="工作原理" en="How it works" /></Link></li>
-                  <li><Link href="/#quantum"><L zh="抗量子安全" en="Quantum safety" /></Link></li>
-                </ul>
-              </div>
-              <div>
-                <h4><L zh="应用" en="APP" /></h4>
-                <ul>
-                  <li><Link href="/trade"><L zh="启动应用" en="Launch app" /></Link></li>
-                </ul>
-              </div>
-              <div>
-                <h4><L zh="技术栈" en="BUILT WITH" /></h4>
-                <ul>
-                  <li>ML-KEM-768</li>
-                  <li>BNB Smart Chain</li>
-                  <li>Chainlink</li>
-                </ul>
-              </div>
-            </div>
-            <div className="footer-big" aria-hidden>
-              <b>Blind</b><i>book</i>
-            </div>
-            <div className="footer-end">
-              <div className="mono" style={{ color: 'rgba(244,242,236,.4)' }}>
-                © 2026 {APP_NAME}
-              </div>
-              <div className="footer-deadline">
-                <div className="mono" style={{ color: 'rgba(244,242,236,.5)', marginBottom: 8 }}>
-                  <L zh="BNB 隐私黑客松 · 提交截止倒计时" en="BNB Privacy Hackathon · submissions close" />
+              <div className="xf-right">
+                <div className="xf-cols">
+                  <ul>
+                    <li><Link href="/#problem"><L zh="关于" en="About" /> →</Link></li>
+                    <li><Link href="/#demo"><L zh="演示" en="Demo" /> →</Link></li>
+                    <li><Link href="/#how"><L zh="工作原理" en="How it works" /> →</Link></li>
+                    <li><Link href="/#quantum"><L zh="抗量子" en="Quantum" /> →</Link></li>
+                  </ul>
+                  <ul>
+                    <li>ML-KEM-768</li>
+                    <li>BNB Smart Chain</li>
+                    <li>Chainlink</li>
+                  </ul>
                 </div>
-                <Countdown />
+                <Link href="/trade" className="xf-big">
+                  <L zh="启动应用 ↗" en="Launch app ↗" />
+                </Link>
+                <div className="xf-deadline">
+                  <span className="mono"><L zh="提交截止倒计时" en="Submissions close in" /></span>
+                  <Countdown />
+                </div>
               </div>
+            </div>
+            <div className="xf-end">
+              <Logo />
+              <span>© 2026 {APP_NAME}</span>
             </div>
           </div>
         </footer>

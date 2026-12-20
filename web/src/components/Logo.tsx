@@ -8,13 +8,13 @@ import { APP_NAME_ZH } from '@/lib/brand';
 export function LogoMark({ size = 32, simple = false, className }: { size?: number; simple?: boolean; className?: string }) {
   return (
     <svg className={className ?? 'logo-mark'} width={size} height={size * (84 / 76)} viewBox="22 18 76 84" aria-hidden>
-      <g fill="#f6ece0">
+      <g className="lm-b" fill="#f6ece0">
         <rect x="26" y="22" width="12" height="35" />
         <rect x="26" y="59" width="12" height="39" />
         <rect x="38" y="53" width="12" height="4" />
         <rect x="38" y="59" width="12" height="4" />
       </g>
-      <g fill="none" stroke="#f6ece0" strokeWidth="12">
+      <g className="lm-s" fill="none" stroke="#f6ece0" strokeWidth="12">
         <path d="M26 28 H70 A15 15 0 0 1 70 58" />
         <path d="M70 58 A17 17 0 0 1 70 92 H26" />
       </g>
