@@ -1692,3 +1692,6 @@ html[data-lang='zh'] .ph-word { letter-spacing: -0.02em; }
   .lang-toggle { padding: 2px; }
   .lang-toggle span { padding: 6px 8px; }
 }
+.logo { align-items: center; gap: 10px; }
+.logo-mark { display: block; flex: none; }
+.logo-zh { align-self: flex-end; margin-bottom: 2px; }

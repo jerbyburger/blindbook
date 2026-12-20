@@ -38,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="wrap">
             <div className="footer-grid">
               <div>
-                <Logo />
+                <Logo full />
                 <p className="h-md" style={{ maxWidth: 420, marginTop: 28 }}>
                   <L zh="在暗处交易，在链上结算。" en="Trade in the dark. Settle in the open." />
                 </p>
