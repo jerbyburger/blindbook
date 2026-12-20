@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import Countdown from '@/components/Countdown';
 import Motion from '@/components/Motion';
+import Logo from '@/components/Logo';
 import Nav from '@/components/Nav';
 import { L } from '@/components/Text';
 import { APP_NAME } from '@/lib/brand';
@@ -35,7 +36,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="wrap">
             <div className="footer-grid">
               <div>
-                <p className="h-md" style={{ maxWidth: 420 }}>
+                <Logo />
+                <p className="h-md" style={{ maxWidth: 420, marginTop: 28 }}>
                   <L zh="在暗处交易，在链上结算。" en="Trade in the dark. Settle in the open." />
                 </p>
                 <p className="muted" style={{ maxWidth: 420 }}>
@@ -58,7 +60,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <h4><L zh="应用" en="APP" /></h4>
                 <ul>
                   <li><Link href="/trade"><L zh="启动应用" en="Launch app" /></Link></li>
-                  <li><Link href="/trade"><L zh="加密自检" en="Encryption self-test" /></Link></li>
                 </ul>
               </div>
               <div>
@@ -71,7 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </div>
             </div>
             <div className="footer-big" aria-hidden>
-              {APP_NAME}
+              {APP_NAME.toUpperCase()}
             </div>
             <div className="footer-end">
               <div className="mono" style={{ color: 'rgba(244,242,236,.4)' }}>
