@@ -36,6 +36,7 @@ export default function ScrollStory({ frames }: { frames?: string }) {
   useEffect(() => {
     const el = root.current!;
     const cam = media.current!;
+    const stage = el.querySelector<HTMLElement>('.story-stage')!;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d') ?? null;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -92,6 +93,10 @@ export default function ScrollStory({ frames }: { frames?: string }) {
     };
     const draw = (p: number) => {
       el.style.setProperty('--story-p', p.toFixed(4));
+      // Last stretch: the whole stage shrinks into a rounded card as the next section rises over it.
+      const out = smooth((p - 0.9) / 0.1);
+      stage.style.transform = out ? `scale(${(1 - out * 0.08).toFixed(4)})` : '';
+      stage.style.borderRadius = out ? `${(out * 44).toFixed(1)}px` : '';
       // With the clip the camera move is in the footage; without it, a slow push into the still does the job.
       const zoom = scrub ? 1.02 + p * 0.06 : 1.02 + p * 0.42;
       cam.style.transform = `translate3d(0, ${(p * -3).toFixed(2)}vh, 0) scale(${zoom.toFixed(4)})`;

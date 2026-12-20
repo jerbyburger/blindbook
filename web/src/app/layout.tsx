@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fragment_Mono, Inter_Tight, Noto_Sans_SC } from 'next/font/google';
+import { Epilogue, Fragment_Mono, Instrument_Serif, Noto_Sans_SC, Noto_Serif_SC } from 'next/font/google';
 import Link from 'next/link';
 
 import Countdown from '@/components/Countdown';
@@ -12,10 +12,12 @@ import { LANG_BOOT } from '@/lib/i18n';
 
 import './globals.css';
 
-const sans = Inter_Tight({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const sans = Epilogue({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 const mono = Fragment_Mono({ subsets: ['latin'], weight: '400', variable: '--font-mono', display: 'swap' });
 // Google serves CJK fonts in small unicode-range slices, so only the characters on the page are downloaded.
-const cjk = Noto_Sans_SC({ weight: ['400', '500', '700'], variable: '--font-cjk', display: 'swap', preload: false });
+const cjk = Noto_Sans_SC({ weight: ['400', '500', '700', '900'], variable: '--font-cjk', display: 'swap', preload: false });
+const cjkSerif = Noto_Serif_SC({ weight: ['700', '900'], variable: '--font-cjk-serif', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: `${APP_NAME} 盲簿 — BNB Chain 上没人看得见的订单簿`,
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-CN" data-lang="zh" className={`${sans.variable} ${mono.variable} ${cjk.variable}`} suppressHydrationWarning>
+    <html lang="zh-CN" data-lang="zh" className={`${sans.variable} ${serif.variable} ${mono.variable} ${cjk.variable} ${cjkSerif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} />
       </head>
@@ -72,7 +74,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </div>
             </div>
             <div className="footer-big" aria-hidden>
-              {APP_NAME.toUpperCase()}
+              <b>Blind</b><i>book</i>
             </div>
             <div className="footer-end">
               <div className="mono" style={{ color: 'rgba(244,242,236,.4)' }}>
