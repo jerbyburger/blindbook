@@ -1726,6 +1726,8 @@ html[data-lang='zh'] .ph-word { letter-spacing: -0.02em; }
   margin-top: -100svh !important;
   border-radius: 0 !important;
   overflow-x: clip;
+  min-height: 100vh;
+  min-height: 100svh;
   will-change: transform, opacity;
 }
 .portal-next > .wrap { transform-origin: 49% 46.5vh; will-change: transform; }
