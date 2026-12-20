@@ -215,28 +215,34 @@ export default function ScrollStory({
         {native && <div className="story-flash" aria-hidden />}
 
         <div className="story-layer xh" data-beat={beat(T.hero)}>
-          <div className="xh-tag">
-            <span className="xh-pin" aria-hidden />
-            <L zh="密封批量订单簿 · BNB Chain · 抗量子加密" en="Sealed-batch order book · BNB Chain · post-quantum" />
-          </div>
+          <p className="xh-tag">
+            <L zh="密封批量订单簿 — 运行于 BNB Chain" en="Sealed-batch order book — live on BNB Chain" />
+            <svg className="xh-pin" viewBox="0 0 24 24" aria-hidden>
+              <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" fill="currentColor" />
+            </svg>
+          </p>
           <div className="xh-mid">
             <h1 className="xh-say">
               <L
-                zh={<>在公链上，每一笔订单都是信号。盲簿把它<span className="x-hot">密封起来</span>——机器人读不到，明天的量子计算机也读不到。</>}
-                en={<>On a public chain every order is a signal. BlindBook keeps it <span className="x-hot">sealed</span>, from today&apos;s bots and tomorrow&apos;s quantum computers.</>}
+                zh={<>在一个人人都能偷看的链上，<br />我们让订单<span className="x-hot">彻底隐身</span><br />——密封、批量、抗量子，<br />直到本轮结束才公开。</>}
+                en={<>On a chain where everyone peeks,<br />we keep your order <span className="x-hot">out of sight</span><br />— sealed, batched, post-quantum,<br />opened only when the round ends.</>}
               />
             </h1>
             <Link href="/trade" className="x-btn hot">
-              <Roll zh="启动应用" en="Launch app" />
+              <Roll zh="启动应用" en="Launch App" />
             </Link>
           </div>
-          <div className="xh-foot">
-            <Clock className="xh-clock" />
-            <span className="xh-copy">© 2026</span>
+          <Clock className="xh-clock" />
+          <span className="xh-copy">© 2026</span>
+          <div className="xh-word" aria-hidden>
+            {'BLINDBOOK'.split('').map((c, i) => (
+              <span key={i} style={{ '--i': i } as React.CSSProperties}>{c}</span>
+            ))}
           </div>
-          <div className="xh-word" aria-hidden>BLINDBOOK</div>
         </div>
 
+        {!native && (
+          <>
         <div className="story-layer top" data-beat={beat(T.signal)}>
           <div className="wrap">
             <span className="eyebrow"><L zh="01 · 问题" en="01 · The problem" /></span>
@@ -288,6 +294,9 @@ export default function ScrollStory({
             </p>
           </div>
         </div>
+
+          </>
+        )}
 
         <div className="story-progress" aria-hidden>
           <i />

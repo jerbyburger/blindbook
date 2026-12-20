@@ -1,19 +1,16 @@
 import type { Metadata } from 'next';
 import { Fragment_Mono, Inter, Instrument_Serif, Noto_Sans_SC, Noto_Serif_SC } from 'next/font/google';
-import Link from 'next/link';
 
-import Clock from '@/components/Clock';
-import Countdown from '@/components/Countdown';
 import Motion from '@/components/Motion';
-import Logo from '@/components/Logo';
 import Nav from '@/components/Nav';
-import { L } from '@/components/Text';
+import SiteFoot from '@/components/SiteFoot';
 import { APP_NAME } from '@/lib/brand';
 import { LANG_BOOT } from '@/lib/i18n';
 
 import './globals.css';
 
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+// Inter with its optical-size axis: large text gets the tighter Display cut automatically, as in the template.
+const sans = Inter({ subsets: ['latin'], axes: ['opsz'], variable: '--font-sans', display: 'swap' });
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 const mono = Fragment_Mono({ subsets: ['latin'], weight: '400', variable: '--font-mono', display: 'swap' });
 // Google serves CJK fonts in small unicode-range slices, so only the characters on the page are downloaded.
@@ -43,47 +40,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <Nav />
+        <div className="xm" aria-label="Menu">
+          <SiteFoot />
+        </div>
         {children}
-        <footer className="footer xf" data-tone="light">
-          <div className="wrap">
-            <div className="xf-grid">
-              <div>
-                <p className="xf-say">
-                  <L zh={<>在暗处交易，<br /><b>在链上结算。</b></>} en={<>Trade in the dark.<br /><b>Settle in the open.</b></>} />
-                </p>
-                <Clock className="xf-clock" />
-                <p className="xf-small">
-                  <L zh={<>BNB Chain 隐私黑客松<br />参赛作品</>} en={<>Built for the BNB Chain<br />Privacy Hackathon</>} />
-                </p>
-              </div>
-              <div className="xf-right">
-                <div className="xf-cols">
-                  <ul>
-                    <li><Link href="/#problem"><L zh="关于" en="About" /> →</Link></li>
-                    <li><Link href="/#demo"><L zh="演示" en="Demo" /> →</Link></li>
-                    <li><Link href="/#how"><L zh="工作原理" en="How it works" /> →</Link></li>
-                    <li><Link href="/#quantum"><L zh="抗量子" en="Quantum" /> →</Link></li>
-                  </ul>
-                  <ul>
-                    <li>ML-KEM-768</li>
-                    <li>BNB Smart Chain</li>
-                    <li>Chainlink</li>
-                  </ul>
-                </div>
-                <Link href="/trade" className="xf-big">
-                  <L zh="启动应用 ↗" en="Launch app ↗" />
-                </Link>
-                <div className="xf-deadline">
-                  <span className="mono"><L zh="提交截止倒计时" en="Submissions close in" /></span>
-                  <Countdown />
-                </div>
-              </div>
-            </div>
-            <div className="xf-end">
-              <Logo />
-              <span>© 2026 {APP_NAME}</span>
-            </div>
-          </div>
+        <footer className="xf" id="contact">
+          <SiteFoot />
         </footer>
         <Motion />
       </body>
