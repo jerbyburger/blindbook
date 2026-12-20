@@ -15,7 +15,7 @@ interface IAggregatorV3 {
         returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);
 }
 
-/// @title BlindBook
+/// @title Encryptic
 /// @notice Sealed-batch order book that crosses orders at the Chainlink midpoint price.
 ///
 /// While a round is open, nobody can read an order: the chain only holds
@@ -28,7 +28,7 @@ interface IAggregatorV3 {
 ///
 /// Liveness: if an order is never revealed, it is simply skipped once the reveal window
 /// ends. Orders never lock funds, so balances can always be withdrawn.
-contract BlindBook is Ownable {
+contract Encryptic is Ownable {
     using SafeERC20 for IERC20;
 
     enum Phase {

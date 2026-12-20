@@ -1,4 +1,4 @@
-// End-to-end check of the BlindBook flow on a local Hardhat node (npx hardhat node in /contracts):
+// End-to-end check of the Encryptic flow on a local Hardhat node (npx hardhat node in /contracts):
 // seal orders in "the browser", place them, let the keeper close + open + reveal + settle, check balances.
 // Run: npx tsx scripts/e2e-local.ts   (after `npx hardhat compile` in /contracts)
 import { readFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ const art = (p: string) => JSON.parse(readFileSync(new URL(`../../contracts/arti
 const A = {
   token: art('DemoToken.sol/DemoToken.json'),
   feed: art('oracle/MockAggregator.sol/MockAggregator.json'),
-  pool: art('BlindBook.sol/BlindBook.json'),
+  pool: art('Encryptic.sol/Encryptic.json'),
 };
 
 const pub = createPublicClient({ chain: local, transport: http() });
@@ -48,8 +48,8 @@ const read = (address: Hex, abi: Abi, functionName: string, args: unknown[] = []
 const seed = toHex(crypto.getRandomValues(new Uint8Array(64)));
 const { publicKey } = sealKeysFromSeed(seed);
 
-const base = await deploy(A.token, ['BlindBook BNB', 'bBNB', parseEther('10')]);
-const quote = await deploy(A.token, ['BlindBook USD', 'bUSD', parseEther('5000')]);
+const base = await deploy(A.token, ['Encryptic BNB', 'eBNB', parseEther('10')]);
+const quote = await deploy(A.token, ['Encryptic USD', 'eUSD', parseEther('5000')]);
 const feed = await deploy(A.feed, [450_00000000n]);
 const pool = await deploy(A.pool, [base, quote, feed, 120n, 300n, toHex(publicKey)]);
 console.log('deployed pool', pool);
@@ -86,7 +86,7 @@ const aQuote = await read(pool, A.pool.abi, 'quoteBalance', [alice.account.addre
 const bBase = await read(pool, A.pool.abi, 'baseBalance', [bob.account.address]);
 const bQuote = await read(pool, A.pool.abi, 'quoteBalance', [bob.account.address]);
 const ok = aBase === parseEther('1.5') && aQuote === parseEther('325') && bBase === parseEther('0.5') && bQuote === parseEther('675');
-console.log({ aliceBNB: aBase, aliceUSD: aQuote, bobBNB: bBase, bobUSD: bQuote, epoch: await read(pool, A.pool.abi, 'currentEpoch') });
+console.log({ aliceBNB: aBase, aliceUSD: aQuote, boeBNB: bBase, boeUSD: bQuote, epoch: await read(pool, A.pool.abi, 'currentEpoch') });
 console.log(ok ? 'E2E PASS' : 'E2E FAIL');
 void keeper;
 process.exit(ok ? 0 : 1);

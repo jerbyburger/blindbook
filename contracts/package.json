@@ -1,5 +1,5 @@
 {
-  "name": "blindbook-contracts",
+  "name": "encryptic-contracts",
   "version": "0.0.0",
   "description": "FHE dark pool contracts (Zama FHEVM) for BNB Chain",
   "private": true,
@@ -33,7 +33,7 @@
     "test": "hardhat test",
     "test:coverage": "hardhat test --coverage",
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/DarkPool.ts",
-    "deploy:bsc": "hardhat ignition deploy --network bsc ignition/modules/BlindBook.ts --parameters ignition/parameters/bsc.json",
+    "deploy:bsc": "hardhat ignition deploy --network bsc ignition/modules/Encryptic.ts --parameters ignition/parameters/bsc.json",
     "deploy:bsc:fhe": "hardhat ignition deploy --network bsc ignition/modules/DarkPool.ts"
   },
   "dependencies": {

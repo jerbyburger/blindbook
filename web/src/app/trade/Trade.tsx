@@ -244,12 +244,12 @@ export default function Trade() {
   };
 
   const faucet = (which: 'base' | 'quote') =>
-    run(`${t('领取', 'faucet')} ${which === 'base' ? 'bBNB' : 'bUSD'}`, () =>
+    run(`${t('领取', 'faucet')} ${which === 'base' ? 'eBNB' : 'eUSD'}`, () =>
       write({ address: contracts[which]!, abi: tokenAbi, functionName: 'faucet' }),
     );
 
   const moveFunds = (kind: 'deposit' | 'withdraw') =>
-    run(`${kind === 'deposit' ? t('存入', 'deposit') : t('提取', 'withdraw')} ${depAmt} ${depAsset === 'base' ? 'bBNB' : 'bUSD'}`, async () => {
+    run(`${kind === 'deposit' ? t('存入', 'deposit') : t('提取', 'withdraw')} ${depAmt} ${depAsset === 'base' ? 'eBNB' : 'eUSD'}`, async () => {
       const { account } = w();
       const isBase = depAsset === 'base';
       const amount = parseUnits(depAmt, TOKEN_DECIMALS);
@@ -342,7 +342,7 @@ export default function Trade() {
   return (
     <main>
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 20 }}>
-        <h2 style={{ margin: 0 }}>bBNB / bUSD · {t('密封批次', 'sealed batch')}</h2>
+        <h2 style={{ margin: 0 }}>eBNB / eUSD · {t('密封批次', 'sealed batch')}</h2>
         {account ? (
           <span className="mono addr">{account}</span>
         ) : (
@@ -405,14 +405,14 @@ export default function Trade() {
           <h3>{t('1. 领取演示代币', '1. Get demo tokens')}</h3>
           <p className="hint">{t('免费，每小时可领一次。只需支付少量 BNB 作为 gas。', 'Free, once an hour. You only pay a little BNB for gas.')}</p>
           <div className="row">
-            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('base')}>{t('领取 bBNB', 'Faucet bBNB')}</button>
-            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('quote')}>{t('领取 bUSD', 'Faucet bUSD')}</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('base')}>{t('领取 eBNB', 'Faucet eBNB')}</button>
+            <button className="btn ghost" disabled={busy || !account} onClick={() => faucet('quote')}>{t('领取 eUSD', 'Faucet eUSD')}</button>
           </div>
           <h3 style={{ marginTop: 18 }}>{t('2. 存入 / 提取', '2. Deposit / withdraw')}</h3>
           <label>{t('资产', 'Asset')}</label>
           <select value={depAsset} onChange={(e) => setDepAsset(e.target.value as 'base' | 'quote')}>
-            <option value="quote">bUSD</option>
-            <option value="base">bBNB</option>
+            <option value="quote">eUSD</option>
+            <option value="base">eBNB</option>
           </select>
           <label>{t('金额', 'Amount')}</label>
           <input value={depAmt} onChange={(e) => setDepAmt(e.target.value)} />
@@ -454,10 +454,10 @@ export default function Trade() {
           {acct ? (
             <table>
               <tbody>
-                <tr><td>{t('池内 bBNB', 'In pool, bBNB')}</td><td>{fmt(acct.poolBase)}</td></tr>
-                <tr><td>{t('池内 bUSD', 'In pool, bUSD')}</td><td>{fmt(acct.poolQuote, TOKEN_DECIMALS, 2)}</td></tr>
-                <tr><td>{t('钱包 bBNB', 'Wallet, bBNB')}</td><td>{fmt(acct.walletBase)}</td></tr>
-                <tr><td>{t('钱包 bUSD', 'Wallet, bUSD')}</td><td>{fmt(acct.walletQuote, TOKEN_DECIMALS, 2)}</td></tr>
+                <tr><td>{t('池内 eBNB', 'In pool, eBNB')}</td><td>{fmt(acct.poolBase)}</td></tr>
+                <tr><td>{t('池内 eUSD', 'In pool, eUSD')}</td><td>{fmt(acct.poolQuote, TOKEN_DECIMALS, 2)}</td></tr>
+                <tr><td>{t('钱包 eBNB', 'Wallet, eBNB')}</td><td>{fmt(acct.walletBase)}</td></tr>
+                <tr><td>{t('钱包 eUSD', 'Wallet, eUSD')}</td><td>{fmt(acct.walletQuote, TOKEN_DECIMALS, 2)}</td></tr>
                 {acct.lastFill && (
                   <tr><td>{t('最近成交', 'Last fill')}</td><td>{acct.lastFill}</td></tr>
                 )}

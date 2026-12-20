@@ -70,7 +70,7 @@ const LAB_CAPTIONS: [number, string, string][] = [
 ];
 
 const STEPS: { t: [string, string]; p: [string, string]; tools: string[] }[] = [
-  { t: ['存入资金', 'Deposit'], p: ['把 bBNB 或 bUSD 存入资金池。下单不锁定资金，随时可取。', 'Move bBNB or bUSD into the pool. Orders never lock funds; withdraw any time.'], tools: ['BNB Chain', 'ERC-20', 'Hardhat', 'Ethers'] },
+  { t: ['存入资金', 'Deposit'], p: ['把 eBNB 或 eUSD 存入资金池。下单不锁定资金，随时可取。', 'Move eBNB or eUSD into the pool. Orders never lock funds; withdraw any time.'], tools: ['BNB Chain', 'ERC-20', 'Hardhat', 'Ethers'] },
   { t: ['浏览器内密封', 'Seal in the browser'], p: ['方向、数量、限价在你的浏览器里用 ML-KEM-768 加密。链上只有一个指纹。', 'Side, size and limit are encrypted in your browser with ML-KEM-768. The chain only sees a fingerprint.'], tools: ['ML-KEM-768', 'AES-GCM', 'WebCrypto', 'FIPS 203'] },
   { t: ['等待本轮结束', 'Wait out the round'], p: ['每轮 120 秒。期间没人能读出任何一笔订单，包括我们。', 'Each round lasts 120 seconds. During it nobody can read any order, us included.'], tools: ['120 s rounds', 'Commit hash', 'Keeper', 'Solidity'] },
   { t: ['统一价格成交', 'One price for all'], p: ['本轮结束后，所有订单按同一个 Chainlink 价格成交，排队顺序毫无意义。', 'When the round ends every order crosses at the same Chainlink price, so queue position is worthless.'], tools: ['Chainlink', 'Batch auction', 'Uniform price', 'Limits'] },

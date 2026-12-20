@@ -7,7 +7,7 @@ import { L } from './Text';
 /** One sentence, four steps. Each phrase has one colour from the colour script; only the one in view is lit. */
 const PHRASES = [
   { zh: '存进去，', en: <>Deposit it,</>, c: 'var(--ink)', tag: ['01 存入', '01 Deposit'],
-    p: ['把 bBNB 或 bUSD 存入资金池。下单不锁定资金，随时可取。', 'Move bBNB or bUSD into the pool. Orders never lock funds; withdraw any time.'] },
+    p: ['把 eBNB 或 eUSD 存入资金池。下单不锁定资金，随时可取。', 'Move eBNB or eUSD into the pool. Orders never lock funds; withdraw any time.'] },
   { zh: '密封它，', en: <><em>seal</em> it,</>, c: 'var(--seal)', tag: ['02 密封', '02 Seal'],
     p: ['方向、数量、限价在你的浏览器里用 ML-KEM-768 加密。链上只有一个指纹。', 'Side, size and limit are encrypted in your browser with ML-KEM-768. The chain only sees a fingerprint.'] },
   { zh: '统一定价，', en: <>price it <em>once</em>,</>, c: 'var(--pay)', pay: true, tag: ['03 统一价格', '03 One price'],
@@ -90,7 +90,7 @@ export default function StepsRail() {
               </div>
               {i === 0 && (
                 <>
-                  <span className="sticker steel" style={{ top: -70, right: '8%', '--r': '-8deg' } as CSSProperties}>bBNB · bUSD</span>
+                  <span className="sticker steel" style={{ top: -70, right: '8%', '--r': '-8deg' } as CSSProperties}>eBNB · eUSD</span>
                   <svg className="rail-arrow" viewBox="0 0 160 90" style={{ right: -150, top: 10 }} aria-hidden>
                     <path d="M6 70 C 40 10, 100 4, 140 40" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                     <path d="M126 26 L142 42 L120 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />

@@ -36,7 +36,9 @@ const addr = (v: string | undefined) => (v && /^0x[0-9a-fA-F]{40}$/.test(v) ? (v
  */
 const DEPLOYMENTS: Record<'bsc' | 'bscTestnet', Partial<Record<'pool' | 'base' | 'quote', Address>>> = {
   bsc: {
-    // Filled in after `npm run deploy:bsc` in /contracts.
+    pool: '0x5E991019404466B3ec840a6cF7dB4516FFCACb9e',
+    base: '0xeDF5f423F4EC9fA1AC2DD503da9E29B8aE3459e3',
+    quote: '0x762Fad4A2Bc2AeE8b6C4d0F4f02FD347EB221Cf8',
   },
   bscTestnet: {},
 };

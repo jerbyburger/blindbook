@@ -21,7 +21,7 @@ function commitment(trader: Address, isBuy: boolean, size: bigint, limit: bigint
 
 const salt = (n: number) => toHex(n, { size: 32 });
 
-void describe('BlindBook', async function () {
+void describe('Encryptic', async function () {
   const { viem, provider } = await network.create();
   const [, alice, bob, carol] = await viem.getWalletClients();
   const publicClient = await viem.getPublicClient();
@@ -32,10 +32,10 @@ void describe('BlindBook', async function () {
   }
 
   async function setup() {
-    const base = await viem.deployContract('DemoToken', ['BlindBook BNB', 'bBNB', FAUCET]);
-    const quote = await viem.deployContract('DemoToken', ['BlindBook USD', 'bUSD', FAUCET * 1000n]);
+    const base = await viem.deployContract('DemoToken', ['Encryptic BNB', 'eBNB', FAUCET]);
+    const quote = await viem.deployContract('DemoToken', ['Encryptic USD', 'eUSD', FAUCET * 1000n]);
     const feed = await viem.deployContract('MockAggregator', [PRICE]);
-    const pool = await viem.deployContract('BlindBook', [base.address, quote.address, feed.address, EPOCH, REVEAL, SEAL_KEY]);
+    const pool = await viem.deployContract('Encryptic', [base.address, quote.address, feed.address, EPOCH, REVEAL, SEAL_KEY]);
     return { base, quote, feed, pool };
   }
   type S = Awaited<ReturnType<typeof setup>>;
@@ -46,7 +46,7 @@ void describe('BlindBook', async function () {
     return {
       base: await viem.getContractAt('DemoToken', s.base.address, opts),
       quote: await viem.getContractAt('DemoToken', s.quote.address, opts),
-      pool: await viem.getContractAt('BlindBook', s.pool.address, opts),
+      pool: await viem.getContractAt('Encryptic', s.pool.address, opts),
     };
   }
 

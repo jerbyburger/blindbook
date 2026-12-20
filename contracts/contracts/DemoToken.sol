@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
-/// @notice Free demo token for BlindBook. Anyone can claim `faucetAmount` once per hour.
+/// @notice Free demo token for Encryptic. Anyone can claim `faucetAmount` once per hour.
 contract DemoToken is ERC20 {
     uint256 public immutable faucetAmount;
     uint256 public constant FAUCET_COOLDOWN = 1 hours;

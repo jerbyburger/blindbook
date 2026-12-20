@@ -1,124 +1,94 @@
-# BlindBook 盲簿
+# Encryptic 密易
 
-**The order book no one can see: a quantum-safe dark pool on BNB Chain.** Traders submit sealed orders whose side, size and limit
-price are encrypted with [Zama FHEVM](https://docs.zama.ai). The contract matches them in batches at
-an oracle midpoint without ever decrypting them, and each trader can decrypt only their own fill.
+**The order book no one can see, on BNB Chain.** Traders place sealed orders: side, size and limit price
+are encrypted in the browser with **ML-KEM-768** (NIST FIPS 203, post-quantum) and nobody can read them
+while the round is open. When the round closes, every order is opened and matched together at one
+**Chainlink** price, so there is nothing to front-run.
 
-Built for the BNB Chain Privacy Hackathon (Zama track). Live on BSC testnet, deployed on BSC mainnet. Not audited.
+Built for the BNB Chain Privacy Hackathon. Live on BSC mainnet with free demo tokens. Not audited.
 
-Live site: https://blindbook-bnb.netlify.app (the on-chain contracts keep their original `DarkPool` names).
+Live site: https://encrypticqtm.xyz
 
-## Why "quantum-safe"
+## The problem
 
-- **Front-running:** on a public DEX every order is visible in the mempool. Here only ciphertext is.
-- **Harvest now, decrypt later:** chain data is stored forever. Data encrypted to elliptic-curve keys
-  could be opened by a future quantum computer. Zama's TFHE is lattice-based (the same family as
-  NIST's post-quantum standards), so sealed orders stay sealed.
-- **Withdrawals:** wallets still sign with ECDSA, which quantum computers would break. Traders can opt
-  into **PQ mode**: every withdrawal then also needs a one-time **Lamport** (hash-based) signature, and
-  the key rotates on each use.
+On a public chain every order sits in the mempool before it executes. Bots read it, trade ahead of it
+and sell back at a worse price (front-running, MEV). And chain data is stored forever: anything
+encrypted to elliptic-curve keys today could be opened by a future quantum computer
+("harvest now, decrypt later").
 
-Honest limits: the fact that an address ordered in an epoch, deposit and withdraw events, and the
-reference price are public. PQ mode protects withdrawals only, not order placement.
+## How a round works
 
-## How a batch works
+1. **Seal.** The browser draws a random salt and seals `(isBuy, size, limit, salt)` to the pool's
+   published ML-KEM-768 key (ML-KEM wraps a one-time AES-256-GCM key). It sends the sealed bytes plus a
+   commitment `keccak256(trader, isBuy, size, limit, salt)`. On-chain there is only ciphertext.
+2. **Close.** After 120 seconds anyone can close the round. The contract snapshots the Chainlink BNB/USD
+   price (rejected if older than an hour).
+3. **Reveal.** The settlement service opens each sealed order with the ML-KEM secret key and reveals it.
+   The contract checks every reveal against its commitment, so the service cannot change an order.
+   Traders keep their salt and can reveal their own order too.
+4. **Settle.** All revealed orders are matched at the one snapshot price: limits are checked, the
+   smaller side fills completely and the bigger side fills first come first served.
 
-1. **Open:** each trader places one encrypted order `(isBuy, size, limit)` per epoch.
-2. **`close()`:** after the epoch ends, anyone snapshots the oracle midpoint.
-3. **`settleStep()` pass 1:** for each order, check the limit against the mid and the trader's
-   encrypted balance; sum eligible buys and sells. `matched = min(buys, sells)`.
-4. **Pass 2:** fill first-come-first-served up to `matched`, move encrypted balances. Both branches
-   (buy and sell) are computed for every order, so the side never leaks.
+Orders never lock funds, so balances can always be withdrawn. An order that is never revealed is
+skipped once the 5-minute reveal window ends.
 
-Settlement is chunked so each transaction stays under Zama's per-transaction FHE limits
-(20M HCU, 5M depth). Measured: a 4-order chunk uses ~7.3M HCU and ~2.3M depth.
+**What stays private:** side, size and limit price of every order until its round closes.
+**What is public:** that an address placed an order in a round, deposits and withdrawals, the
+settlement price, and the fills after settlement. The settlement service can read orders after the
+round closes, but it cannot alter them (commitments) or trade ahead of them (the round is already closed).
+
+## Live deployment (BSC mainnet, chain 56)
+
+| Contract | Address |
+|---|---|
+| Encryptic (order book) | [`0x5E991019404466B3ec840a6cF7dB4516FFCACb9e`](https://bscscan.com/address/0x5E991019404466B3ec840a6cF7dB4516FFCACb9e) |
+| Encryptic BNB, eBNB (demo token, free faucet) | [`0xeDF5f423F4EC9fA1AC2DD503da9E29B8aE3459e3`](https://bscscan.com/address/0xeDF5f423F4EC9fA1AC2DD503da9E29B8aE3459e3) |
+| Encryptic USD, eUSD (demo token, free faucet) | [`0x762Fad4A2Bc2AeE8b6C4d0F4f02FD347EB221Cf8`](https://bscscan.com/address/0x762Fad4A2Bc2AeE8b6C4d0F4f02FD347EB221Cf8) |
+| Chainlink BNB/USD price feed | [`0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE`](https://bscscan.com/address/0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE) |
+
+The demo tokens have no value: claim them from the faucet buttons on the trade page. Rounds last
+120 seconds; a Netlify scheduled function runs the settlement service every minute.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `contracts/contracts/DarkPool.sol` | Batch auction, encrypted balances, PQ withdraw mode |
-| `contracts/contracts/ConfidentialToken.sol` | Minimal encrypted-balance token (ERC-7984 shape) with a testnet faucet |
-| `contracts/contracts/oracle/MockPriceOracle.sol` | Owner-set midpoint (swap for Chainlink later) |
-| `contracts/contracts/pq/LamportLib.sol` | Lamport one-time signature verifier (SHA-256) |
-| `contracts/test/DarkPool.ts` | 10 tests on Zama's local FHE mock |
-| `web/` | Next.js app: landing page + `/trade` (encrypts in the browser with `@fhevm/sdk`) |
+| `contracts/contracts/Encryptic.sol` | Sealed-batch order book: commitments, sealed orders, reveal, settle at the Chainlink price |
+| `contracts/contracts/DemoToken.sol` | Free demo ERC-20 with an hourly faucet |
+| `contracts/test/Encryptic.ts` | 10 tests: matching, partial fills, bad reveals, reveal window, cancel, stale price, solvency, faucet |
+| `web/src/lib/seal.ts` | ML-KEM-768 + AES-256-GCM sealing (browser) and opening (server) |
+| `web/src/lib/keeper.ts` | Settlement service: close, open and reveal, settle; every step is idempotent |
+| `web/netlify/functions/keeper-cron.mts` | Runs the settlement service every minute |
+| `web/scripts/keeper-keys.mjs` | Creates the settlement wallet and ML-KEM key pair without printing secrets |
+| `web/src/app/trade/` | Trade page: faucet, deposit, place a sealed order, watch the round settle |
 
-Units: cBNB has 3 decimals (1 unit = 0.001 BNB), cUSDT has 6. Price is cUSDT units per cBNB unit,
-so $700/BNB = `700000`.
+An earlier prototype with Zama FHE (`DarkPool.sol`, its tests and its deployment) is kept in the repo for reference.
 
 ## Run it
 
 ```bash
 cd contracts
 npm install
-npm test                      # 10 passing, uses Zama's local cleartext FHE stack
+npm test                      # 20 passing (10 Encryptic, 10 for the earlier FHE prototype)
 
 cd ../web
 npm install
 npm run dev                   # http://localhost:3000
 ```
 
-## Live deployment (BSC mainnet, chain 56)
-
-| Contract | Address |
-|---|---|
-| DarkPool | [`0xE2933f205580692BB945B275629470CCB7efd6C8`](https://bscscan.com/address/0xE2933f205580692BB945B275629470CCB7efd6C8) |
-| cBNB (demo token, 3 decimals) | [`0xF74779966cCEDbd703E9EBF87Ec91D475097E5B7`](https://bscscan.com/address/0xF74779966cCEDbd703E9EBF87Ec91D475097E5B7) |
-| cUSDT (demo token, 6 decimals) | [`0x5990d35E71067DcAC76ED42447275c8f719ce82F`](https://bscscan.com/address/0x5990d35E71067DcAC76ED42447275c8f719ce82F) |
-| MockPriceOracle ($700/BNB) | [`0x9eDB0711f0412E98338639711c7B254a64152778`](https://bscscan.com/address/0x9eDB0711f0412E98338639711c7B254a64152778) |
-
-The same four addresses are also live on **BSC testnet (chain 97)**: see [testnet.bscscan.com](https://testnet.bscscan.com/address/0xE2933f205580692BB945B275629470CCB7efd6C8). Switch the site between them with `NEXT_PUBLIC_NETWORK` (`bscTestnet` or `bsc`; mainnet also needs `ZAMA_API_KEY`).
-
-Deployer and oracle owner: `0xe682d0ab1f2829b7CdCe399D487d710C3B466602`. Epochs last 120 seconds.
-
-## Deploy to BSC mainnet
-
-The web app targets BSC mainnet by default (`NEXT_PUBLIC_NETWORK=bsc`; set `bscTestnet` for testnet).
-The pool still trades the free faucet tokens cBNB and cUSDT: they have no value, and the price comes from a
-demo oracle the deployer controls. Nothing here is audited.
-
-You need:
-
-1. A **fresh deployer wallet** holding a little real BNB for gas. Use a new wallet, not your main one.
-2. A **Zama API key** for the mainnet relayer (`relayer.mainnet.zama.org` rejects requests without one).
-
-Hardhat keeps the key in its encrypted keystore, not in a file:
+## Deploy your own
 
 ```bash
-cd contracts
-npx hardhat keystore set DEPLOYER_PRIVATE_KEY
-npx hardhat keystore set BSC_RPC_URL              # e.g. https://bsc-dataseed.bnbchain.org
+cd web && node scripts/keeper-keys.mjs bsc      # settlement wallet + ML-KEM key; secrets go to web/.env.local
+cd ../contracts
+npx hardhat keystore set DEPLOYER_PRIVATE_KEY   # a fresh wallet with a little BNB for gas
+npx hardhat keystore set BSC_RPC_URL            # e.g. https://bsc-dataseed.bnbchain.org
 npm run deploy:bsc
 ```
 
-Then put the four printed addresses and `ZAMA_API_KEY` in `web/.env.local` (see `web/.env.example`) and in
-the Netlify site's environment variables. The browser never sees the API key: the SDK calls
-`/api/relayer/*` on our own site, which adds the key on the server and forwards only relayer endpoints.
-
-For testnet instead: `BSC_TESTNET_RPC_URL`, `npm run deploy:bscTestnet`, `NEXT_PUBLIC_NETWORK=bscTestnet`
-(no API key needed).
-
-## Netlify
-
-`netlify.toml` builds `web/` from GitHub. Link the repo in Netlify, set the `NEXT_PUBLIC_*` variables and `ZAMA_API_KEY`,
-and push.
-
-## Roadmap
-
-- PQ mode in the web app (browser-side Lamport keys)
-- Chainlink BNB/USD feed instead of the mock oracle
-- Keeper bot that closes and settles epochs automatically
-- Front-running demo bot for the video
-
-## Site visuals (Higgsfield)
-
-- `web/public/media/plate.webp`: hero still, Higgsfield Cinema Studio Image 2.5 (16:9, 2k), a smoked-glass lattice with cobalt-lit edges holding sealed orders, in a dark navy hall.
-- `web/public/media/story.h264`: Seedance 2.5 fly-in (8 s, 1080p, plate as start frame), scrubbed by scroll in the hero. Re-encode a new clip with:
-  `ffmpeg -i in.mp4 -an -vf "scale=1600:-2:flags=lanczos,minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p" -c:v libx264 -profile:v high -preset slow -crf 24 -bf 0 -g 12 -x264-params aud=1 -bsf:v h264_mp4toannexb -f h264 story.h264`
-- The scrubber (`web/src/components/fx/frame-scrubber.ts`) decodes the stream with WebCodecs; browsers without it keep the still plate. Set `STORY_FRAMES` in `web/src/app/page.tsx` to `undefined` to turn the clip off.
-- Palette lives at the top of `web/src/app/globals.css` (`--paper` is the dark background, `--ink` the text, `--cobalt` the accent).
+Put the printed addresses in `web/src/lib/config.ts`, and set `KEEPER_PRIVATE_KEY` and `SEAL_SEED`
+(from `web/.env.local`, marked secret) and `NEXT_PUBLIC_NETWORK=bsc` in the Netlify site's environment variables.
 
 ## Languages
 
-The site opens in Simplified Chinese; the 中文 / EN switch in the top-right corner changes to English and is remembered. Both languages are rendered on the server and CSS shows the chosen one (`html[data-lang]`), so there is no flash on load. Copy lives next to the markup as `<L zh="…" en="…" />`, `useT()('中文', 'English')` in client components, and `<Words zh="分块|标题" en="Headline" />` (Chinese chunks split with `|`).
+The site opens in Simplified Chinese; the 中文 / EN switch in the top-right corner changes to English and is remembered. Both languages are rendered on the server and CSS shows the chosen one (`html[data-lang]`), so there is no flash on load. Copy lives next to the markup as `<L zh="…" en="…" />` and `useT()('中文', 'English')` in client components.

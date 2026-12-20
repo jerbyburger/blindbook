@@ -8,7 +8,7 @@ export type PlainOrder = { isBuy: boolean; size: bigint; limitPrice: bigint; sal
 const KEM_CT_BYTES = 1088; // ML-KEM-768 ciphertext
 const IV_BYTES = 12;
 
-/** Must match BlindBook.sol: keccak256(abi.encode(trader, isBuy, size, limitPrice, salt)). */
+/** Must match Encryptic.sol: keccak256(abi.encode(trader, isBuy, size, limitPrice, salt)). */
 export function orderCommitment(trader: Address, o: PlainOrder): Hex {
   return keccak256(
     encodeAbiParameters(

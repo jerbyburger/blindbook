@@ -2,16 +2,17 @@ import Link from 'next/link';
 
 import Countdown from './Countdown';
 import { L } from './Text';
+import { chain, contracts } from '@/lib/config';
 
-const POOL = 'https://testnet.bscscan.com/address/0xE2933f205580692BB945B275629470CCB7efd6C8';
+const POOL = `${chain.blockExplorers!.default.url}${contracts.pool ? `/address/${contracts.pool}` : ''}`;
 
 const MENU: [string, string, string][] = [
   ['/', '首页', 'Home'],
   ['/#problem', '关于', 'About'],
-  ['/#problems', '问题', 'Problems'],
   ['/#lab', '实验室', 'Lab'],
+  ['/#demo', '演示', 'Demo'],
   ['/#how', '工作原理', 'How it works'],
-  ['/#quantum', '抗量子', 'Quantum'],
+  ['/trade', '交易', 'Trade'],
 ];
 const OUT: [string, string, string][] = [
   [POOL, 'BscScan 合约', 'BscScan contract'],
