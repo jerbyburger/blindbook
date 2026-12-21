@@ -1,4 +1,4 @@
-import { defineChain, type Address } from 'viem';
+import { defineChain, fallback, http, type Address, type Chain } from 'viem';
 
 /** Which BNB chain the app talks to: 'bsc' (mainnet, default) or 'bscTestnet'. */
 export const NETWORK: 'bsc' | 'bscTestnet' = process.env.NEXT_PUBLIC_NETWORK === 'bscTestnet' ? 'bscTestnet' : 'bsc';
@@ -8,7 +8,9 @@ const bscMainnet = defineChain({
   id: 56,
   name: 'BNB Smart Chain',
   nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
-  rpcUrls: { default: { http: [process.env.NEXT_PUBLIC_BSC_RPC_URL || 'https://bsc-dataseed.bnbchain.org'] } },
+  // BNB Chain's own bsc-dataseed now refuses browser requests (CORS) and some servers (403), so use public
+  // endpoints that allow both; NEXT_PUBLIC_BSC_RPC_URL, if set, is tried first.
+  rpcUrls: { default: { http: [...(process.env.NEXT_PUBLIC_BSC_RPC_URL ? [process.env.NEXT_PUBLIC_BSC_RPC_URL] : []), 'https://bsc-rpc.publicnode.com', 'https://bsc.blockrazor.xyz', 'https://1rpc.io/bnb'] } },
   blockExplorers: { default: { name: 'BscScan', url: 'https://bscscan.com' } },
 });
 
@@ -24,6 +26,9 @@ const bscTestnet = defineChain({
 });
 
 export const chain = isMainnet ? bscMainnet : bscTestnet;
+
+/** Read transport that moves to the next RPC endpoint when one fails. */
+export const rpcTransport = (net: Chain = chain) => fallback(net.rpcUrls.default.http.map((u) => http(u)));
 export const chainIdHex = `0x${chain.id.toString(16)}`;
 export const NETWORK_LABEL = isMainnet ? 'BSC mainnet' : 'BSC testnet';
 export const NETWORK_LABEL_ZH = isMainnet ? 'BSC 主网' : 'BSC 测试网';

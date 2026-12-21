@@ -1,0 +1,13 @@
+# Advances the current Encryptic round (close, reveal, settle) every 5 minutes, so rounds settle
+# even when nobody has the trade page open. The route is safe to call by anyone, any time.
+name: keeper
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  poke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS -X POST https://encrypticqtm.xyz/api/keeper || curl -fsS -X POST https://encryptic.vercel.app/api/keeper

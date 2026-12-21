@@ -7,7 +7,6 @@ import {
   custom,
   formatUnits,
   hexToBytes,
-  http,
   parseUnits,
   type Address,
   type Hex,
@@ -15,7 +14,7 @@ import {
 } from 'viem';
 
 import { PHASE, poolAbi, tokenAbi } from '@/lib/abi';
-import { PRICE_DECIMALS, TOKEN_DECIMALS, chain, chainIdHex, contracts, isDeployed } from '@/lib/config';
+import { PRICE_DECIMALS, TOKEN_DECIMALS, chain, chainIdHex, contracts, isDeployed, rpcTransport } from '@/lib/config';
 import { useT } from '@/lib/i18n';
 import { orderCommitment, randomSalt, sealOrder, type PlainOrder } from '@/lib/seal';
 
@@ -61,7 +60,7 @@ const usd = (p: bigint) => Number(formatUnits(p, PRICE_DECIMALS)).toFixed(2);
 
 export default function Trade() {
   const t = useT();
-  const publicClient = useMemo(() => createPublicClient({ chain, transport: http() }), []);
+  const publicClient = useMemo(() => createPublicClient({ chain, transport: rpcTransport() }), []);
   const [wallet, setWallet] = useState<WalletClient>();
   const [account, setAccount] = useState<Address>();
   const [epoch, setEpoch] = useState<EpochView>();

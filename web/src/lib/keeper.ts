@@ -1,11 +1,11 @@
 // Server-only: advances an Encryptic round. Closes it when time is up, opens the sealed orders
 // with the settlement key, reveals them on-chain and settles. Every step is idempotent, so
 // several callers (the cron job, the trade page) can run it at once.
-import { createPublicClient, createWalletClient, http, type Address, type Chain, type Hex } from 'viem';
+import { createPublicClient, createWalletClient, type Address, type Chain, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
 import { poolAbi, PHASE } from './abi';
-import { chain, contracts } from './config';
+import { chain, contracts, rpcTransport } from './config';
 import { openOrder, orderCommitment, sealKeysFromSeed } from './seal';
 
 export type KeeperResult = { epoch: string; did: string[]; note?: string };
@@ -22,7 +22,7 @@ export async function runKeeper(opts: KeeperOptions = {}): Promise<KeeperResult>
   if (!keeperKey || !seed) return { epoch: '-', did: [], note: 'KEEPER_PRIVATE_KEY / SEAL_SEED not set' };
 
   const account = privateKeyToAccount(keeperKey);
-  const transport = http(net.rpcUrls.default.http[0]);
+  const transport = rpcTransport(net);
   const pub = createPublicClient({ chain: net, transport });
   const wallet = createWalletClient({ chain: net, transport, account });
   const did: string[] = [];
